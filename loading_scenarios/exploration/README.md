@@ -1,10 +1,9 @@
 # Exploration: the small-strain-weighted A95 variant of Fig. 10B
 
-Of the exploratory runs of the revision, the repository keeps only the code of the lower A95 inset of Fig. 10B: the
-script that makes the run the inset draws, and the modules that script imports. The run itself is evaluated on the
-plane-strain and tension tests of Shen and Boyce (2026), which are not yet public, so the run and its comparison with
-the published model are held back until the tests are public (see `../README.md`). The other modules here were written
-for per-material refits and a recalibration study that the paper does not use; only their code is included, not their
+Of the exploratory runs of the revision, the repository keeps only what the lower A95 inset of Fig. 10B needs: the
+script that makes the run the inset draws, the modules that script imports, the run itself (evaluated on the plane-strain and
+tension tests in `../data_raw/`) and its comparison with the published model. The other modules here were written for
+per-material refits and a recalibration study that the paper does not use; only their code is included, not their
 results.
 
 ## The variant (`2026-12-03_a95_win_node/`)
@@ -23,23 +22,23 @@ model of 27 Dec 2026 and does not reproduce the run bit for bit. The lower A95 i
 (`../fig_main_rows2.py`, `RECAL_JSON`) draws the run of 3 Dec 2026, and `compare_r0_win.txt` compares it with the
 published model of that date.
 
-Not included, until the tests are public (they contain the evaluation on the plane-strain and tension tests):
+The run and its comparison with the published model:
 
 | File | What |
 |---|---|
 | `ft_multi_A95_C.json` | The run: settings, history, parameters, and the evaluation on the nine curves. `../fig_main_rows2.py` draws the inset from `extended_paths["tension\|0.01\|90"]` (NODE springs only); without this file the inset is not drawn |
 | `ft_multi_A95_C.progress.txt` | The progress log of the run |
-| `compare_r0_win.py`, `compare_r0_win.txt` | The published A95 model against the variant on the nine curves: loading and unloading NRMSE, and model/data at true strains 0.02, 0.05 and 0.10 |
+| `compare_r0_win.py`, `compare_r0_win.txt` | The published A95 model against the variant on the nine curves: loading and unloading NRMSE, and model/data at true strains 0.02, 0.05 and 0.10. `compare_r0_win.py` also needs R0_JSON, the evaluation of the published model of 3 Dec 2026 at step 0, which is not included; `compare_r0_win.txt` is kept as the record of that comparison, and rerunning the script overwrites it |
 
 Run (from this folder; jax 0.11.2 and optax 0.2.8):
 
 ```
-py -3.13 -B ft_a95_win_node.py [--steps 600] [--out-dir DIR]     # refuses to overwrite an existing JSON
+py -3.13 -B ft_a95_win_node.py [--steps 600] --out-dir DIR       # DIR other than this folder: the run of 3 Dec 2026 is here and the script does not overwrite it
 py -3.13 -B ft_a95_win_node.py --steps 2 --no-eval --out-dir DIR   # a smoke test of the import chain (about 1 min)
 ```
 
-The training needs only the compression curves of the repository. The evaluation on the nine curves, which writes the
-inset's paths, also needs the plane-strain and tension tests; `--no-eval` skips it.
+The training needs only the compression curves. The evaluation on the nine curves, which writes the inset's paths,
+also reads the plane-strain and tension tests (`../data_raw/`); `--no-eval` skips it.
 
 ## The modules it imports (code only)
 
@@ -68,6 +67,9 @@ Keep the folder names: the import paths and the md5 table of `ft_multi_node_pub.
   former branch A).
 - `ft_multi_node_pub.py` no longer relies on two settings that `../ls_models.py` no longer defines: it reads them with
   their published values as defaults, so it also runs on its own, and `ft_a95_win_node.py` no longer sets them.
+- In `ft_multi_A95_C.json`, the file paths of `settings.provenance`, which the run wrote as absolute paths, are
+  relative to the repository; the md5s recorded there are those of the run. `DIGMAT_V04_ROOT`, named in its settings,
+  was an environment variable of the code of that date and is no longer used.
 
 ## Changes of 27 Dec 2026
 

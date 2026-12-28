@@ -23,17 +23,16 @@ the friction calibration (`crown_channel_figure.py`, `channel_sm_figure.py`, `ch
 need the channel-die tests, which are not yet public; the PNG files of Figs. 7C, S-F1 and S-F2 are included as
 published (`../figures/fem/`). The checks (`fem_checks.py`, the
 verification tests of Appendix F) need the code, the published model and the training curves; their
-part `activity` also runs the model along the plane-strain and tension tests, which are not yet public (see
-`../README.md`). Its part files (`results/parts/activity_AB.json` and `activity_NODE.json`), which hold one row per
-test path, are held back with the tests; `results/checks.txt` was written with them and keeps their summary (the
-largest values over all paths), and without them `fem_checks.py --report` lists the part as missing.
+part `activity` also runs the model along the plane-strain and tension tests (`../data_raw/`). Its part files
+(`results/parts/activity_AB.json` and `activity_NODE.json`) hold one row per path (the 20 training curves, the 15 test
+blocks and the 15 patch paths), and `results/checks.txt` keeps their summary (the largest values of each group).
 
 | File | What |
 |---|---|
 | `fem_core.py` | Material parameters from the checkpoints (through `../ls_models.py` and `../ls_node.py`, read only), 2 x 2 tensor functions, springs and flow in JAX, the material point (local update, consistent tangent), Q1 elements, sparse assembly, Newton, time stepping, load programs, boundary conditions of the homogeneous tests |
 | `fem_checks.py` | The checks (activity of the saturation and cap, patch tests, tangent, series patch, timing, A60 through the material update, time integrator: backward Euler against SDIRK2) and the report |
 | `results/checks.txt` | The report: every check with its numbers, PASS/FAIL, summary (verification tests of Appendix F) |
-| `results/parts/` | Raw results of each check part (JSON with the md5 of the code that wrote it, NPZ curves), except the part `activity` (see above). Since 25 Nov the md5 of `fem_checks.py` covers only its check code (above the figures banner) |
+| `results/parts/` | Raw results of each check part (JSON with the md5 of the code that wrote it, NPZ curves). Since 25 Nov the md5 of `fem_checks.py` covers only its check code (above the figures banner) |
 | `fem_crown.py` | The crown coin squeezed between two rigid frictionless platens in plane stress: the A60-crown case with two load cycles (section "Crown coin, A60 crown in an A30 disk: two load cycles"), the paper's example until 17 Dec 2026, kept for the promotional video; its geometry, mesh and contact are those of `crown_channel.py`. It also runs the one-cycle cases of a first design (`A95crown`, `A30crown`), which the paper does not use and whose runs are not included |
 | `fem_lion.py` | Helper module of `fem_crown.py`, which imports `make_branch_fn`, `QI`, `gauss_F`, `principal_max`, `log_strain_max` and `viscous_log_max` from it. Written for a demonstration plate with a lion-logo inlay that the paper does not use; that logo and those runs are not included |
 | `crown_figures.py` | Drawing helpers (style, colours, the disk and its crown) used by `crown_channel_figure.py` and `channel_sm_figure.py`; its own two figures need the first-design runs, which are not included |
@@ -203,8 +202,7 @@ py -3.13 -B fem_checks.py --report                  # results/checks.txt; exit c
 ```
 The parts are independent and can run in parallel: every part for both spring types, and `timing` also with 4
 substeps (20 parts in all). The longest is the NODE uniaxial-tension study (about 10 min). Run `timing` alone, because
-other jobs distort it. `--report` rewrites `results/checks.txt`: without the held-back parts `activity_*.json`, its
-section (0) then reads "missing" (restore the published file with `git checkout -- results/checks.txt`).
+other jobs distort it. `--report` rewrites `results/checks.txt`.
 
 ```python
 import numpy as np, fem_core as FC

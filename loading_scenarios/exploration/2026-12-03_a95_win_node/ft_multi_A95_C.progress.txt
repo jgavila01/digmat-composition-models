@@ -1,0 +1,17 @@
+00:51:55 ft_multi_A95_C: start; 600 steps; curves UC|0.5, UC|0.1, UC|0.01, UC|0.001; n_sub 4, n_newton 6, zone x4 within 0.1; lr net 0.001, scalars 0.01, cosine to 0.01; clip 1
+00:52:09 ft_multi_A95_C: step 0/600 J 0.380661 (L 0.371771 U 0.008889; UC 0.380661) best 0.380661 @ 0; |g| 4.41e+00; lr 1.0e-03; ln lam_v1 UC [-1.125, 0.000]; rollbacks 0; 0.2 min
+00:58:39 ft_multi_A95_C: step 50/600 J 0.058850 (L 0.035185 U 0.023665; UC 0.058850) best 0.058850 @ 50; |g| 1.39e-01; lr 9.8e-04; ln lam_v1 UC [-1.114, 0.000]; rollbacks 0; 6.7 min
+01:05:10 ft_multi_A95_C: step 100/600 J 0.044021 (L 0.021770 U 0.022251; UC 0.044021) best 0.044021 @ 100; |g| 4.02e-02; lr 9.3e-04; ln lam_v1 UC [-1.109, 0.000]; rollbacks 0; 13.2 min
+01:11:40 ft_multi_A95_C: step 150/600 J 0.031584 (L 0.010912 U 0.020672; UC 0.031584) best 0.031584 @ 150; |g| 3.01e-02; lr 8.6e-04; ln lam_v1 UC [-1.102, 0.000]; rollbacks 0; 19.7 min
+01:18:08 ft_multi_A95_C: step 200/600 J 0.026786 (L 0.007877 U 0.018909; UC 0.026786) best 0.026786 @ 200; |g| 1.84e-02; lr 7.5e-04; ln lam_v1 UC [-1.102, 0.000]; rollbacks 0; 26.2 min
+01:24:37 ft_multi_A95_C: step 250/600 J 0.025782 (L 0.007027 U 0.018754; UC 0.025782) best 0.025401 @ 249; |g| 3.77e-01; lr 6.3e-04; ln lam_v1 UC [-1.102, 0.000]; rollbacks 0; 32.7 min
+01:31:07 ft_multi_A95_C: step 300/600 J 0.024706 (L 0.006706 U 0.018000; UC 0.024706) best 0.024659 @ 298; |g| 1.35e-01; lr 5.1e-04; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 39.2 min
+01:37:36 ft_multi_A95_C: step 350/600 J 0.024178 (L 0.006481 U 0.017698; UC 0.024178) best 0.024178 @ 350; |g| 1.20e-01; lr 3.8e-04; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 45.7 min
+01:44:04 ft_multi_A95_C: step 400/600 J 0.023822 (L 0.006349 U 0.017473; UC 0.023822) best 0.023822 @ 400; |g| 2.30e-02; lr 2.6e-04; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 52.1 min
+01:50:33 ft_multi_A95_C: step 450/600 J 0.023595 (L 0.006262 U 0.017333; UC 0.023595) best 0.023595 @ 450; |g| 1.04e-02; lr 1.5e-04; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 58.6 min
+01:57:02 ft_multi_A95_C: step 500/600 J 0.023463 (L 0.006213 U 0.017250; UC 0.023463) best 0.023463 @ 500; |g| 1.03e-02; lr 7.6e-05; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 65.1 min
+02:03:31 ft_multi_A95_C: step 550/600 J 0.023402 (L 0.006191 U 0.017212; UC 0.023402) best 0.023402 @ 550; |g| 1.02e-02; lr 2.7e-05; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 71.6 min
+02:10:00 ft_multi_A95_C: step 600/600 J 0.023382 (L 0.006184 U 0.017199; UC 0.023382) best 0.023382 @ 600; |g| 1.02e-02; lr 1.0e-05; ln lam_v1 UC [-1.103, 0.000]; rollbacks 0; 78.1 min
+02:10:03 ft_multi_A95_C: training done, J 0.380661 -> 0.023382 (step 600), 78.1 min; evaluating (Radau)
+02:12:10 ft_multi_A95_C: evaluation done (2.1 min); JAX vs Radau on the training curves: max |d sigma| / range 7.4e-05, J 0.023382 vs 0.023383; at the paper's parameters J 0.380661 vs 0.380659 (rel 4.9e-06); bound hits 0; failed curves 0; extended 9/9; flow non-monotone segments B 63, C 0
+02:12:10 ft_multi_A95_C: done (80.3 min; peak working set 555 MB)

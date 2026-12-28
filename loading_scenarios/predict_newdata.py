@@ -619,7 +619,8 @@ def main():
     L.append(f"Run time: {t_runs:.0f} s for the {len(results)} runs, {time.time() - T0:.0f} s in all. Runs per set: " +
              ", ".join(f"{s} {sum(1 for j in jobs if j['set'] == s)}" for s in
                        ("plane_strain", "tension", "tension_bracket", "uc_training")) + " (incl. the check runs)")
-    L.append(f"Outputs: {OUT_NPZ}, {OUT_METRICS} ({len(dfm)} rows), {OUT_BRACKET}, {OUT_SUMMARY}")
+    rel = lambda p: os.path.relpath(p, HERE).replace(os.sep, "/")       # paths relative to loading_scenarios/
+    L.append(f"Outputs: {rel(OUT_NPZ)}, {rel(OUT_METRICS)} ({len(dfm)} rows), {rel(OUT_BRACKET)}, {rel(OUT_SUMMARY)}")
     txt = "\n".join(L) + "\n"
     with open(OUT_SUMMARY, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(txt)

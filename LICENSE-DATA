@@ -5,14 +5,15 @@ Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
 Copyright (c) 2026 Josué García-Ávila, Beijun Shen, Manuel K. Rausch, Mary C. Boyce and Adrián Buganza-Tepole
 
 Scope. Every file in this repository that is not code is licensed under CC BY 4.0. This includes:
-- the test data in data_uniaxial/ (the compression workbooks and the equilibrium curves extracted from them) and
-  data_visco/ (the multi-rate load/unload curves and the training files built from them);
+- the test data in data_uniaxial/ (the compression workbooks and the equilibrium curves extracted from them),
+  data_visco/ (the multi-rate load/unload curves and the training files built from them) and
+  loading_scenarios/data_raw/ (the plane-strain compression and uniaxial tension workbooks);
 - the converted data in hyper/DataConverted/;
 - the trained models with their training histories and metrics: hyper/multimatNODE_BoyceData_Josue/
   (multimatNODE_model.pkl and Saved_Aseries/), visco/nn_flow/saved/, visco/nn_flow/AB_branch_barrier/,
   visco/nn_flow/FD_branches/ and visco/semiclosed_flow/saved/;
-- the results: visco/certificate/ (references, benchmark and results), loading_scenarios/fem/results/ and
-  loading_scenarios/results/node_checks.txt;
+- the results: visco/certificate/ (references, benchmark and results), loading_scenarios/results/,
+  loading_scenarios/fem/results/ and the run of the A95 variant (loading_scenarios/exploration/2026-12-03_a95_win_node/);
 - the figures and figure data: paper_figures/ (the panels, their tables and the data in figure1/ and
   branch_character/), loading_scenarios/figures/, visco/semiclosed_flow/figs/ and docs/figures/;
 - the documentation (README.md and the other Markdown files).

@@ -1,0 +1,139 @@
+Predictions of the plane-strain and tension data of Shen and Boyce (2026; workbooks of 23 Nov 2026), no retraining
+predict_newdata.py, 27 Dec 2026 20:54; 90 runs on 8 workers
+
+== Settings
+   script: loading_scenarios/predict_newdata.py (23 Nov 2026; branch A of 27 Dec 2026)
+   question: How well do the visco models trained on uniaxial compression only predict plane strain and tension?
+   retraining: none; checkpoints, data and code are only read
+   materials: A30 Black (A30 in their workbooks = Agilus 30 Black), A70 Black, A95 Grey
+   models:
+     AB: ls_models.Model: visco (nn_flow BB3, A + B + C), B/C springs Arruda-Boyce, positive-MLP flow; A = Arruda-Boyce spring, mu_A and N_A from an MLP 1-8-2 of the standardized P (P - 81.822) / 12.6248 (27 Dec 2026), visco/nn_flow/saved/eq_AB_Aseries.pkl; B/C (4 Nov 2026) = BB3_3branch_AB_legacyseq_Aseries__PonlyMasked6D.pkl
+     NODE: ls_node.ModelNODE: the same with B/C springs NODE (BB3_3branch_NODE_legacyseq_Aseries__PonlyMasked6D.pkl); A the same in both
+   data: ls_newdata.blocks(): data_raw/ShenBoyce_2026-11-23/PlaneStrainCompression_Nov23.xlsx, UniaxialTension_Nov23.xlsx, TRUE strain and TRUE stress; ls_newdata.training_uc(): data_visco/training/UC_visco_ALL_AgVe_MULTI_physical_time.npz
+   conversion: plane strain lam1 = exp(-eps), P11 = -sigma/lam1; tension lam1 = exp(+eps), P11 = sigma/lam1
+   paths: the measured strain of every data row (mean curve), loading then unloading, all 402 rows (the duplicated turning point has dt = 0); uniaxial compression: our training curve with its own time
+   kinematics: plane strain lam = (lam1, 1, 1/lam1) with sigma3 = 0 (mode 'plane_strain'); tension and compression lam = (lam1, lam1^-1/2, lam1^-1/2) (mode 'uniaxial')
+   clock: engineering, |d lam1/dt| = nominal rate, t = cumsum |d lam1| / rate (ls_models.clock), as our training data (their time equals it exactly)
+   rates: plane strain: the block's 0.01 or 0.001 /s; tension: nominal 0.01 /s (0.22 mm/s over the 22-mm grip separation); bracket 0.005, 0.01, 0.022, 0.044 /s on the 0 deg paths (0.044 /s if the 5-mm gauge took all the motion)
+   lam_v bound: ls_models.X_LO, X_HI = ln 0.2, ln 1.5 (as trained) for plane strain and compression; ln 1e-3, ln 1e3 (off) for tension, set at run time and restored after each run. Checks: compression rerun with the bound off; tension at 0 deg rerun with the bound on
+   integration: ls_models.simulate: Radau on every sample interval, rtol 1e-9, atol 1e-11; linear in t between samples
+   stress: true stress sigma11 = |P11| lam1, positive in the loading sense (compression positive in plane strain and uniaxial compression), as in the figures of Shen and Boyce (2026); branch stresses likewise
+   keep mask: ls_newdata: row 201 (duplicate of the turning point) in every block, row 401 (forced zero) in every tension block, rows 317-318 of A70 plane strain 0.01 /s (kink of the single test); training curves: a row repeating the previous (t, lam)
+   metrics:
+     peak: model / data at the data's peak strain (row 200 of a block; the minimum of lam of a training curve), data = mean curve
+     nrmse_load: RMSE(model - mean) / (max - min of the mean) over the kept loading rows, true stress; nrmse_load_P11 the same on P11
+     frac_in_envelope: fraction of the kept loading rows with min <= model <= max (NaN for the single test and the training curves)
+     nrmse_unload: RMSE over the kept unloading rows where the model stress >= 0 (the data stop at zero force), divided by the loading range
+     eps_zero_model: strain where the model stress first reaches 0 on unloading (linear between rows; NaN if it stays > 0 down to the data's end), against eps_end_data, the data's last strain
+     nrmse_whole_P11: training curves only: RMSE / range of P11 over every row, the notebooks' NRMSE; nrmse_whole_P11_paper = visco/certificate/refs/nnflow_<AB|NODE>.json nrmse_ref
+
+== 1. Model / data at the data's peak strain | loading NRMSE (true stress, vs the mean curve) | fraction of the loading rows inside the min-max envelope
+   AB = our visco, B/C springs Arruda-Boyce; NODE = B/C springs NODE (A the same in both). Tension: lam_v bound off, 0.01 /s.
+   material  test                      eps    data |    AB  NODE |     AB   NODE |   AB NODE
+                                      peak   [MPa] | model/data  |  NRMSE load   | in envelope
+   A30 Black plane strain 0.01 /s    0.691   1.302 | 0.930 0.914 | 0.0780 0.0819 | 0.00 0.00
+   A30 Black plane strain 0.001 /s   0.691   1.065 | 1.030 1.022 | 0.0823 0.0828 | 0.14 0.13
+   A30 Black tension 0 deg           0.605   0.814 | 0.878 0.876 | 0.0531 0.0545 | 0.02 0.01
+   A30 Black tension 45 deg          0.611   0.859 | 0.853 0.850 | 0.0588 0.0600 | 0.17 0.10
+   A30 Black tension 90 deg          0.609   0.887 | 0.817 0.815 | 0.0679 0.0690 | 0.11 0.04
+   A30 Black UC training 0.01 /s     1.054   0.999 | 1.061 1.050 | 0.0249 0.0272 |  nan  nan
+   A30 Black UC training 0.001 /s    1.080   0.974 | 1.040 1.034 | 0.0262 0.0274 |  nan  nan
+   A70 Black plane strain 0.01 /s    0.477   2.298 | 0.962 0.971 | 0.0620 0.0611 |  nan  nan
+   A70 Black plane strain 0.001 /s   0.478   1.858 | 0.970 0.975 | 0.0869 0.0860 | 0.07 0.07
+   A70 Black tension 0 deg           0.384   1.628 | 0.701 0.707 | 0.1351 0.1320 | 0.37 0.28
+   A70 Black tension 45 deg          0.383   1.626 | 0.699 0.705 | 0.1265 0.1234 | 0.44 0.41
+   A70 Black tension 90 deg          0.379   1.546 | 0.723 0.729 | 0.1108 0.1076 | 0.50 0.49
+   A70 Black UC training 0.01 /s     1.103   6.277 | 1.031 1.051 | 0.0225 0.0228 |  nan  nan
+   A70 Black UC training 0.001 /s    1.111   5.267 | 1.172 1.175 | 0.0201 0.0208 |  nan  nan
+   A95 Grey  plane strain 0.01 /s    0.397   8.876 | 1.129 1.167 | 0.0690 0.0826 | 0.66 0.58
+   A95 Grey  plane strain 0.001 /s   0.385   5.890 | 1.012 1.034 | 0.0983 0.0935 | 0.40 0.42
+   A95 Grey  tension 0 deg           0.267   3.161 | 1.416 1.416 | 0.3684 0.3995 | 0.01 0.06
+   A95 Grey  tension 45 deg          0.259   3.186 | 1.372 1.376 | 0.3811 0.4135 | 0.01 0.05
+   A95 Grey  tension 90 deg          0.242   3.984 | 1.043 1.051 | 0.1669 0.1952 | 0.26 0.23
+   A95 Grey  UC training 0.01 /s     1.134  30.347 | 1.166 1.173 | 0.0218 0.0245 |  nan  nan
+   A95 Grey  UC training 0.001 /s    1.135  23.557 | 1.257 1.267 | 0.0323 0.0337 |  nan  nan
+
+== 2. Training curves (our uniaxial compression data): whole-curve NRMSE on P11 (the notebooks' and the paper's metric) here vs the paper (visco/certificate/refs, nrmse_ref)
+   A30 Black  0.01 /s: AB 0.01638 (paper 0.01638, diff -1.1e-12); NODE 0.01877 (paper 0.01877, diff +1.3e-11)
+   A30 Black 0.001 /s: AB 0.01407 (paper 0.01407, diff -6.9e-12); NODE 0.01563 (paper 0.01563, diff -1.9e-12)
+   A70 Black  0.01 /s: AB 0.02781 (paper 0.02781, diff -3.3e-11); NODE 0.02465 (paper 0.02465, diff -1.2e-11)
+   A70 Black 0.001 /s: AB 0.02146 (paper 0.02146, diff -3.1e-11); NODE 0.02264 (paper 0.02264, diff -2.6e-11)
+   A95 Grey   0.01 /s: AB 0.02895 (paper 0.02895, diff -2.7e-11); NODE 0.02884 (paper 0.02884, diff -4.1e-12)
+   A95 Grey  0.001 /s: AB 0.02734 (paper 0.02734, diff -5.5e-11); NODE 0.02837 (paper 0.02837, diff +1.3e-10)
+
+== 3. Tension rate bracket, 0 deg paths: model / data at the peak strain (lam_v bound off)
+   material  model    0.005    0.01   0.022   0.044   /s
+   A30 Black AB       0.862   0.878   0.911   0.963
+   A30 Black NODE     0.861   0.876   0.908   0.958
+   A70 Black AB       0.654   0.701   0.778   0.869
+   A70 Black NODE     0.656   0.707   0.785   0.870
+   A95 Grey  AB       1.108   1.416   1.931   2.282
+   A95 Grey  NODE     1.155   1.416   2.031   2.461
+
+== 4. Unloading: model zero-stress strain vs the data's end strain | unloading NRMSE (model stress >= 0, / loading range) | model stress at the data's end [MPa]
+   material  test                     data |     AB   NODE |     AB   NODE |      AB    NODE
+   A30 Black plane strain 0.01 /s    0.083 |    nan    nan | 0.0459 0.0460 |   0.034   0.042
+   A30 Black plane strain 0.001 /s   0.079 |    nan    nan | 0.1133 0.1145 |   0.059   0.060
+   A30 Black tension 0 deg           0.036 |    nan    nan | 0.0474 0.0478 |   0.002   0.007
+   A30 Black tension 45 deg          0.036 |    nan    nan | 0.0506 0.0510 |   0.002   0.006
+   A30 Black tension 90 deg          0.044 |    nan    nan | 0.0649 0.0653 |   0.007   0.011
+   A30 Black UC training 0.01 /s     0.087 |    nan    nan | 0.0251 0.0305 |   0.026   0.031
+   A30 Black UC training 0.001 /s    0.024 |    nan    nan | 0.0180 0.0201 |   0.012   0.012
+   A70 Black plane strain 0.01 /s    0.162 |    nan    nan | 0.0705 0.0763 |   0.067   0.144
+   A70 Black plane strain 0.001 /s   0.100 |    nan    nan | 0.1176 0.1093 |   0.196   0.189
+   A70 Black tension 0 deg           0.080 |  0.084  0.083 | 0.1075 0.0836 |  -0.009  -0.008
+   A70 Black tension 45 deg          0.083 |  0.084  0.083 | 0.1207 0.0953 |  -0.002  -0.000
+   A70 Black tension 90 deg          0.075 |  0.084  0.082 | 0.1184 0.0905 |  -0.016  -0.015
+   A70 Black UC training 0.01 /s     0.211 |  0.373  0.322 | 0.0490 0.0401 |  -0.108  -0.110
+   A70 Black UC training 0.001 /s    0.105 |    nan    nan | 0.0357 0.0361 |   0.146   0.142
+   A95 Grey  plane strain 0.01 /s    0.203 |  0.329  0.348 | 0.1750 0.1092 |  -1.962  -1.887
+   A95 Grey  plane strain 0.001 /s   0.166 |    nan    nan | 0.1497 0.1551 |   0.246   0.234
+   A95 Grey  tension 0 deg           0.114 |  0.222  0.221 | 0.1887 0.1275 |  -1.446  -1.579
+   A95 Grey  tension 45 deg          0.109 |  0.215  0.213 | 0.1947 0.1349 |  -1.461  -1.596
+   A95 Grey  tension 90 deg          0.102 |  0.199  0.197 | 0.1780 0.1726 |  -1.460  -1.600
+   A95 Grey  UC training 0.01 /s     0.606 |  0.791  0.784 | 0.0537 0.0516 |  -1.743  -1.230
+   A95 Grey  UC training 0.001 /s    0.320 |    nan    nan | 0.0231 0.0222 |   0.390   0.322
+
+== 5. Checks
+   For information, not a check: peak stresses against a 23 Nov 2026 smoke run made with the former branch A (SMOKE_REF, 54 values; it ran synthetic triangles with 400 intervals per leg, here the measured rows and the training curves): median |difference| 0.24 %, largest 4.24 % (AB A70 Black tension 0.005 /s 0 deg, smoke 1.0210 vs here 1.0643 MPa)
+      AB     A30 Black plane_strain          0.001 /s    bound on : smoke 1.0936, here 1.0972 MPa (+0.33 %)
+      NODE   A30 Black plane_strain          0.001 /s    bound on : smoke 1.0849, here 1.0886 MPa (+0.33 %)
+      AB     A30 Black plane_strain           0.01 /s    bound on : smoke 1.2069, here 1.2105 MPa (+0.30 %)
+      NODE   A30 Black plane_strain           0.01 /s    bound on : smoke 1.1867, here 1.1903 MPa (+0.30 %)
+      AB     A30 Black uniaxial_compression   0.01 /s    bound on : smoke 1.0535, here 1.0603 MPa (+0.65 %)
+      NODE   A30 Black uniaxial_compression   0.01 /s    bound on : smoke 1.0420, here 1.0488 MPa (+0.65 %)
+      AB     A70 Black plane_strain          0.001 /s    bound on : smoke 1.7349, here 1.8026 MPa (+3.90 %)
+      NODE   A70 Black plane_strain          0.001 /s    bound on : smoke 1.7443, here 1.8120 MPa (+3.88 %)
+      AB     A70 Black plane_strain           0.01 /s    bound on : smoke 2.1438, here 2.2113 MPa (+3.15 %)
+      NODE   A70 Black plane_strain           0.01 /s    bound on : smoke 2.1632, here 2.2308 MPa (+3.12 %)
+      AB     A70 Black uniaxial_compression   0.01 /s    bound on : smoke 6.5546, here 6.4729 MPa (-1.25 %)
+      NODE   A70 Black uniaxial_compression   0.01 /s    bound on : smoke 6.6765, here 6.5948 MPa (-1.22 %)
+      AB     A70 Black tension               0.005 /s  0 bound off: smoke 1.0210, here 1.0643 MPa (+4.24 %)
+      NODE   A70 Black tension               0.005 /s  0 bound off: smoke 1.0253, here 1.0685 MPa (+4.22 %)
+      AB     A70 Black tension                0.01 /s  0 bound on : smoke 1.0981, here 1.1413 MPa (+3.94 %)
+      NODE   A70 Black tension                0.01 /s  0 bound on : smoke 1.1082, here 1.1515 MPa (+3.90 %)
+      AB     A70 Black tension                0.01 /s  0 bound off: smoke 1.0981, here 1.1413 MPa (+3.94 %)
+      AB     A70 Black tension                0.01 /s 45 bound off: smoke 1.0935, here 1.1366 MPa (+3.94 %)
+      AB     A70 Black tension                0.01 /s 90 bound off: smoke 1.0750, here 1.1174 MPa (+3.95 %)
+      NODE   A70 Black tension                0.01 /s  0 bound off: smoke 1.1082, here 1.1515 MPa (+3.90 %)
+      NODE   A70 Black tension                0.01 /s 45 bound off: smoke 1.1037, here 1.1468 MPa (+3.91 %)
+      NODE   A70 Black tension                0.01 /s 90 bound off: smoke 1.0852, here 1.1276 MPa (+3.91 %)
+      AB     A70 Black tension               0.044 /s  0 bound off: smoke 1.3715, here 1.4148 MPa (+3.16 %)
+      NODE   A70 Black tension               0.044 /s  0 bound off: smoke 1.3734, here 1.4167 MPa (+3.15 %)
+      AB     A95 Grey  plane_strain          0.001 /s    bound on : smoke 5.9724, here 5.9577 MPa (-0.25 %)
+      NODE   A95 Grey  plane_strain          0.001 /s    bound on : smoke 6.1036, here 6.0890 MPa (-0.24 %)
+      AB     A95 Grey  uniaxial_compression   0.01 /s    bound on : smoke 35.1893, here 35.3962 MPa (+0.59 %)
+      NODE   A95 Grey  uniaxial_compression   0.01 /s    bound on : smoke 35.3999, here 35.6067 MPa (+0.58 %)
+      AB     A95 Grey  tension               0.005 /s  0 bound off: smoke 3.5114, here 3.5034 MPa (-0.23 %)
+      NODE   A95 Grey  tension               0.005 /s  0 bound off: smoke 3.6605, here 3.6525 MPa (-0.22 %)
+   lam_v bound, plane strain and uniaxial compression (24 AB/NODE runs, bound on as trained): bound hits 0; lam_v,1 of B and C stays in [0.325, 1.000], inside [0.2, 1.5]; rerun with the bound off: max |difference| of sigma and of every branch 0.0e+00 MPa (identical)
+   lam_v bound, tension (36 AB/NODE runs, bound off): bound hits 0; largest lam_v,1 per material (B / C): A30 Black 1.818 / 1.842; A70 Black 1.426 / 1.467; A95 Grey 1.282 / 1.282 (the trained bound is 1.5)
+      tension 0 deg 0.01 /s, A30 Black, sigma at the peak strain: AB 8.823 MPa with the bound (265 hits) vs 0.715 without; NODE 412.851 MPa with the bound (267 hits) vs 0.713 without
+      tension 0 deg 0.01 /s, A70 Black, sigma at the peak strain: AB 1.141 MPa with the bound (0 hits) vs 1.141 without; NODE 1.152 MPa with the bound (0 hits) vs 1.152 without
+      tension 0 deg 0.01 /s, A95 Grey, sigma at the peak strain: AB 4.476 MPa with the bound (0 hits) vs 4.476 without; NODE 4.477 MPa with the bound (0 hits) vs 4.477 without
+      NODE springs in tension (bound off), A30 Black: I1e - 3 up to B 0.0286, C 8.12e-05 (training: A30 Black B 2.12, C 0.000979; all materials B 3.06, C 5.07e-3)
+      NODE springs in tension (bound off), A70 Black: I1e - 3 up to B 0.181, C 0.000564 (training: A70 Black B 2.69, C 0.00219; all materials B 3.06, C 5.07e-3)
+      NODE springs in tension (bound off), A95 Grey: I1e - 3 up to B 0.155, C 0.0022 (training: A95 Grey B 3.06, C 0.00507; all materials B 3.06, C 5.07e-3)
+
+Run time: 24 s for the 90 runs, 24 s in all. Runs per set: plane_strain 24, tension 24, tension_bracket 18, uc_training 24 (incl. the check runs)
+Outputs: results/newdata_predictions.npz, results/newdata_metrics.csv (42 rows), results/newdata_tension_rate_bracket.csv, results/newdata_summary.txt

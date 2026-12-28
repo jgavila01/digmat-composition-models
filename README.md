@@ -37,7 +37,7 @@ flowchart LR
 | `visco/` | Viscoelastic models: equilibrium branch A plus rate-dependent branches B and C, with a neural-network flow (`nn_flow/`) or closed-form flow laws (`semiclosed_flow/`); the B/C time integrator (`bc_integrator.py`) and its certificate (`certificate/`) | Figs. 6, 7A–B, 8, 9, S3–S12, S-D1 |
 | `data_uniaxial/` | Uniaxial compression tests (one workbook per material) and the equilibrium curves extracted from them | Data |
 | `data_visco/` | The multi-rate load/unload curves of the A-series extracted from those workbooks, and the training files of the viscoelastic models | Data |
-| `loading_scenarios/` | The code that runs the published viscoelastic model in plane-strain compression and uniaxial tension (its inputs and results are held back until the tests are public; see [Not included](#not-included)), and a finite-element code with the trained material law (`fem/`) | Figs. 7C, 10, S13, S14, S-F1, S-F2; the verification tests of Appendix F |
+| `loading_scenarios/` | The plane-strain compression and uniaxial tension tests, the code that runs the published viscoelastic model in these states and its results, and a finite-element code with the trained material law (`fem/`) | Figs. 7C, 10, S13, S14, S-F1, S-F2; the verification tests of Appendix F |
 | `paper_figures/` | The code-made panels of the paper and the supplement (PDF) with their index `FIGURES.md`, the script of Figure 1 (`figure1/`), and Fig. S15 with its data (`branch_character/`) | Figs. 1, S15 and the notebook panels |
 | `tools/` | Run the notebooks headless and follow long training jobs | |
 | `docs/` | The figure of this README and the script that draws it | |
@@ -117,18 +117,15 @@ python3.13 -m pip install -r requirements.txt        (Linux, macOS)
 
 ## Reproducing the paper
 
-Every processed data file and trained model is included, and so is every saved result except those behind Figs. 10,
-S13 and S14 and the part `activity` of the finite-element checks; the tests that are not yet public (the plane-strain
-and tension tests, and the channel-die tests of the crown disks) are not included either (see
-[Not included](#not-included)). Every other figure redraws without retraining, except Figs. 7C and S-F2, which are
+Every processed data file, trained model and saved result is included; the channel-die tests of the crown disks are
+not (see [Not included](#not-included)). Every figure redraws without retraining, except Figs. 7C and S-F2, which are
 included as published but cannot be redrawn until the channel-die tests are public. To redo a step, keep this order.
 Commands run from the project folder unless noted. The run times were measured on a 24-core workstation on 4–5 Nov
 2026, with up to 16 training jobs running at once.
 
 0. **Certificate references.** Three reference solutions are included in `visco/certificate/refs/`:
    `semi_NODE__split_B_linear_C_nonlinear.npz`, enough for `paper_figures/branch_character/fig_branches.py`, and
-   `nnflow_AB.json` and `nnflow_NODE.json`, which `loading_scenarios/predict_newdata.py` reads (that script also needs
-   the plane-strain and tension tests, which are not included).
+   `nnflow_AB.json` and `nnflow_NODE.json`, which `loading_scenarios/predict_newdata.py` reads.
    `python visco/certificate/cert.py` (about 8 min with 14 processes) regenerates all of them and reruns the
    certificate. `branch_timescales.py` and `character_all.py` (the data of Fig. S15) and the checks of
    `loading_scenarios/ls_node.py` need the full set.
@@ -175,12 +172,10 @@ Commands run from the project folder unless noted. The run times were measured o
    - Fig. S-D1 A and D: `visco/nn_flow/fig_sd1_A_schematic.py` and `fig_sd1_D_epochs_to_target.py`;
    - Figs. 7C, 10, S13, S14, S-F1, S-F2 and the verification tests that Appendix F of the Supplementary Material refers
      to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`): `loading_scenarios/` and
-     `loading_scenarios/fem/` (READMEs there). Their code is included, but not all their inputs yet (see the table
-     below): Figs. 10, S13 and S14 need the plane-strain and tension tests and the results made from them. The
-     verification tests can be rerun except the part `activity` of `fem_checks.py`. Figs. 7C, S-F1 and S-F2 are drawn
-     from the channel-die runs of the crown disks (`crown_channel.py`); Figs. 7C and S-F2 also need the channel-die
-     tests, which are not yet public, and so does the friction calibration (`channel_friction_calibration.py`), whose
-     result is included.
+     `loading_scenarios/fem/` (READMEs there), with the plane-strain and tension tests in `loading_scenarios/data_raw/`.
+     Figs. 7C, S-F1 and S-F2 are drawn from the channel-die runs of the crown disks (`crown_channel.py`); Figs. 7C and
+     S-F2 also need the channel-die tests, which are not yet public, and so does the friction calibration
+     (`channel_friction_calibration.py`), whose result is included.
 
 ## Figures and tables
 
@@ -198,36 +193,24 @@ previews written next to them are not part of the repository).
 | Fig. 7C | `loading_scenarios/fem/crown_channel_figure.py` (from the channel-die runs of `crown_channel.py`) | the channel-die tests of the crown disks |
 | Figs. 8, S9 | `visco/nn_flow/nn_flow_A_plus_B.ipynb` | |
 | Figs. 9, S11, S12 | `visco/semiclosed_flow/semiclosed_flow.ipynb` | |
-| Fig. 10 and Fig. S14 | `loading_scenarios/fig_main_newmodes.py --model NODE` and `--model AB` (lower inset of Fig. 10B: `loading_scenarios/exploration/`) | the plane-strain and tension tests, and the results made from them (`loading_scenarios/results/`, the run of the A95 variant) |
+| Fig. 10 and Fig. S14 | `loading_scenarios/fig_main_newmodes.py --model NODE` and `--model AB` (lower inset of Fig. 10B: `loading_scenarios/exploration/`) | |
 | Fig. S4 | `visco/nn_flow/FD_branches.ipynb` | |
 | Fig. S6 | `visco/nn_flow/barrier_function.ipynb` (A) and `AB_branch_barrier.ipynb` (B, C) | |
-| Fig. S13 | `loading_scenarios/fig_sm_invariants_energy.py` | the plane-strain and tension tests, and the results made from them (`loading_scenarios/results/`) |
+| Fig. S13 | `loading_scenarios/fig_sm_invariants_energy.py` | |
 | Fig. S15 | `paper_figures/branch_character/fig_branches.py` (data: `branch_timescales.py`, `character_all.py`) | |
 | Fig. S-D1 A, D | `visco/nn_flow/fig_sd1_A_schematic.py`, `visco/nn_flow/fig_sd1_D_epochs_to_target.py` | |
 | Fig. S-F1 | `loading_scenarios/fem/fem_algorithm_figure.py` | |
 | Fig. S-F2 | `loading_scenarios/fem/channel_sm_figure.py` (from the channel-die runs of `crown_channel.py` and `results/channel/friction_calibration.json`) | the channel-die tests of the crown disks |
-| The verification tests that Appendix F refers to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`) | `loading_scenarios/fem/fem_checks.py`, `fem_planestrain.py --check`, `fem_friction_checks.py` | the plane-strain and tension tests, and the results made from them (part `activity` of `fem_checks.py`) |
+| The verification tests that Appendix F refers to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`) | `loading_scenarios/fem/fem_checks.py`, `fem_planestrain.py --check`, `fem_friction_checks.py` | |
 
 The multi-panel layouts, which place these panels and add titles and panel letters, and the schematics are
-manuscript sources and are not included. Figs. 7C, S-F1 and S-F2 are included as published, in
-`loading_scenarios/figures/fem/`; Figs. 7C and S-F2 cannot be redrawn until the channel-die tests are public. Figs. 10,
-S13 and S14, which show the plane-strain and tension tests, are held back with them.
+manuscript sources and are not included. Figs. 10, S13, S14, 7C, S-F1 and S-F2 are included as published, in
+`loading_scenarios/figures/`; Figs. 7C and S-F2 cannot be redrawn until the channel-die tests are public.
 
 ## Not included
 
 - The videos made from these results.
 - The multi-panel layouts and the schematics (manuscript sources).
-- The plane-strain compression and uniaxial tension tests of Shen and Boyce (2026), which are not yet public: their
-  workbooks and every data or result file made from them, that is, the inputs and results of Figs. 10, S13 and S14
-  (the model results in `loading_scenarios/results/`, and the run of the A95 variant drawn in Fig. 10B with its
-  comparison to the published model), these three figures, and the results of the part `activity` of the
-  finite-element checks. They are held back until the tests are public. The code that makes them is included, and so
-  is `loading_scenarios/results/node_checks.txt`, the report of `ls_node.py`, which uses none of these tests. A few
-  summary values derived from these tests remain in public files, none of them a measured stress: the strain extents
-  of the tests (the calibrated range in `loading_scenarios/fem/fem_crown.py`, repeated in the finite-element logs and
-  the coin results), the largest model-internal ratios over the test paths in
-  `loading_scenarios/fem/results/checks.txt`, and the model stresses at the tests' peak strains that
-  `loading_scenarios/predict_newdata.py` keeps as a smoke-test reference.
 - The channel-die tests of the printed crown disks (B. Shen, Dec 2026; the force records and videos in
   `loading_scenarios/fem/experimental/`), which are not yet public. The scripts of Figs. 7C and S-F2 and of the
   friction calibration (`crown_channel_figure.py`, `channel_sm_figure.py` and `channel_friction_calibration.py` in
@@ -582,9 +565,8 @@ The uniaxial compression, plane-strain compression and uniaxial tension tests co
 > framework for digitally mixed polymers spanning the glass transition.* arXiv:2609.04399, 2026.
 > https://doi.org/10.48550/arXiv.2609.04399
 
-- The uniaxial compression tests in `data_uniaxial/` and `data_visco/` are included here.
-- The plane-strain compression and uniaxial tension tests of Figs. 10, S13 and S14 are not yet public; the results and
-  figures made from them are held back until they are.
+- The uniaxial compression tests in `data_uniaxial/` and `data_visco/` are included here, and so are the plane-strain
+  compression and uniaxial tension tests of Figs. 10, S13 and S14 (`loading_scenarios/data_raw/`).
 - The VeroWhite volume fractions φ<sub>V</sub> behind the P values are those of Table 1 of that study (v2).
 
 If you use the test data, please cite that study as well.

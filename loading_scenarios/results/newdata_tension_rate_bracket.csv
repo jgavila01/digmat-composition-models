@@ -1,0 +1,50 @@
+# Tension rate bracket on the 0 deg paths (gauge rate unknown), predict_newdata.py
+# script: loading_scenarios/predict_newdata.py (23 Nov 2026; branch A of 27 Dec 2026)
+# question: How well do the visco models trained on uniaxial compression only predict plane strain and tension?
+# retraining: none; checkpoints, data and code are only read
+# materials: A30 Black (A30 in their workbooks = Agilus 30 Black), A70 Black, A95 Grey
+# models:
+#   AB: ls_models.Model: visco (nn_flow BB3, A + B + C), B/C springs Arruda-Boyce, positive-MLP flow; A = Arruda-Boyce spring, mu_A and N_A from an MLP 1-8-2 of the standardized P (P - 81.822) / 12.6248 (27 Dec 2026), visco/nn_flow/saved/eq_AB_Aseries.pkl; B/C (4 Nov 2026) = BB3_3branch_AB_legacyseq_Aseries__PonlyMasked6D.pkl
+#   NODE: ls_node.ModelNODE: the same with B/C springs NODE (BB3_3branch_NODE_legacyseq_Aseries__PonlyMasked6D.pkl); A the same in both
+# data: ls_newdata.blocks(): data_raw/ShenBoyce_2026-11-23/PlaneStrainCompression_Nov23.xlsx, UniaxialTension_Nov23.xlsx, TRUE strain and TRUE stress; ls_newdata.training_uc(): data_visco/training/UC_visco_ALL_AgVe_MULTI_physical_time.npz
+# conversion: plane strain lam1 = exp(-eps), P11 = -sigma/lam1; tension lam1 = exp(+eps), P11 = sigma/lam1
+# paths: the measured strain of every data row (mean curve), loading then unloading, all 402 rows (the duplicated turning point has dt = 0); uniaxial compression: our training curve with its own time
+# kinematics: plane strain lam = (lam1, 1, 1/lam1) with sigma3 = 0 (mode 'plane_strain'); tension and compression lam = (lam1, lam1^-1/2, lam1^-1/2) (mode 'uniaxial')
+# clock: engineering, |d lam1/dt| = nominal rate, t = cumsum |d lam1| / rate (ls_models.clock), as our training data (their time equals it exactly)
+# rates: plane strain: the block's 0.01 or 0.001 /s; tension: nominal 0.01 /s (0.22 mm/s over the 22-mm grip separation); bracket 0.005, 0.01, 0.022, 0.044 /s on the 0 deg paths (0.044 /s if the 5-mm gauge took all the motion)
+# lam_v bound: ls_models.X_LO, X_HI = ln 0.2, ln 1.5 (as trained) for plane strain and compression; ln 1e-3, ln 1e3 (off) for tension, set at run time and restored after each run. Checks: compression rerun with the bound off; tension at 0 deg rerun with the bound on
+# integration: ls_models.simulate: Radau on every sample interval, rtol 1e-9, atol 1e-11; linear in t between samples
+# stress: true stress sigma11 = |P11| lam1, positive in the loading sense (compression positive in plane strain and uniaxial compression), as in the figures of Shen and Boyce (2026); branch stresses likewise
+# keep mask: ls_newdata: row 201 (duplicate of the turning point) in every block, row 401 (forced zero) in every tension block, rows 317-318 of A70 plane strain 0.01 /s (kink of the single test); training curves: a row repeating the previous (t, lam)
+# metrics:
+#   peak: model / data at the data's peak strain (row 200 of a block; the minimum of lam of a training curve), data = mean curve
+#   nrmse_load: RMSE(model - mean) / (max - min of the mean) over the kept loading rows, true stress; nrmse_load_P11 the same on P11
+#   frac_in_envelope: fraction of the kept loading rows with min <= model <= max (NaN for the single test and the training curves)
+#   nrmse_unload: RMSE over the kept unloading rows where the model stress >= 0 (the data stop at zero force), divided by the loading range
+#   eps_zero_model: strain where the model stress first reaches 0 on unloading (linear between rows; NaN if it stays > 0 down to the data's end), against eps_end_data, the data's last strain
+#   nrmse_whole_P11: training curves only: RMSE / range of P11 over every row, the notebooks' NRMSE; nrmse_whole_P11_paper = visco/certificate/refs/nnflow_<AB|NODE>.json nrmse_ref
+model,material,orientation_deg,rate_per_s,lam_v_bound,eps_peak_data,sigma_peak_data,sigma_peak_model,model_over_data_peak,model_peak_over_model_peak_at_0.01,nrmse_load,frac_in_envelope,nrmse_unload,eps_zero_model,eps_end_data,sigma_end_model,bound_hits,lamv1_C_max,I1e_B_max_m3,I1e_C_max_m3,run_s
+AB,A30 Black,0,0.005,off,0.60495205,0.81433849,0.70180614,0.86181133,0.98171684,0.062611894,0.0099502488,0.042326321,,0.036319181,0.011797627,0,1.8304793,0.00078257977,8.4099129e-05,0.5853041
+AB,A30 Black,0,0.01,off,0.60495205,0.81433849,0.71487634,0.87786141,1,0.053142466,0.024875622,0.047444735,,0.036319181,0.0020137916,0,1.829908,0.0030412666,7.4321767e-05,0.513325
+AB,A30 Black,0,0.022,off,0.60495205,0.81433849,0.74203265,0.9112091,1.0379874,0.034741514,0.029850746,0.062150426,0.067097088,0.036319181,-0.020401148,0,1.8288102,0.013739425,5.72957e-05,0.497862
+AB,A30 Black,0,0.044,off,0.60495205,0.81433849,0.78393339,0.96266281,1.0966,0.030900971,0.064676617,0.086189864,0.11839961,0.036319181,-0.058323872,0,1.8278924,0.048278519,3.7829056e-05,0.4716205
+NODE,A30 Black,0,0.005,off,0.60495205,0.81433849,0.70079499,0.86056965,0.98256387,0.063397276,0.0099502488,0.042643713,,0.036319181,0.014180253,0,1.8303033,0.00035894629,8.1195454e-05,2.4756368
+NODE,A30 Black,0,0.01,off,0.60495205,0.81433849,0.71323098,0.87584093,1,0.054471601,0.0099502488,0.04779655,,0.036319181,0.0065269771,0,1.829556,0.0014353318,6.8863531e-05,2.3107549
+NODE,A30 Black,0,0.022,off,0.60495205,0.81433849,0.7394253,0.9080073,1.0367263,0.035962008,0.039800995,0.061697456,0.054401353,0.036319181,-0.011704823,0,1.828067,0.006970122,4.7343181e-05,2.2787412
+NODE,A30 Black,0,0.044,off,0.60495205,0.81433849,0.77991567,0.9577291,1.0934966,0.024480985,0.094527363,0.087496303,0.10290042,0.036319181,-0.045252661,0,1.8272718,0.028605103,2.7993711e-05,2.200182
+AB,A70 Black,0,0.005,off,0.38389037,1.6279146,1.0642724,0.65376423,0.93247102,0.16727728,0.15920398,0.10779261,,0.07957227,0.062045741,0,1.4670032,0.0050565994,1.6791878e-05,0.4937837
+AB,A70 Black,0,0.01,off,0.38389037,1.6279146,1.1413463,0.70110944,1,0.13506018,0.3681592,0.10751254,0.084452535,0.07957227,-0.0085809464,0,1.4667101,0.016233123,1.3622111e-05,0.4893103
+AB,A70 Black,0,0.022,off,0.38389037,1.6279146,1.2659732,0.77766561,1.1091929,0.086256579,0.72636816,0.11258254,0.1280344,0.07957227,-0.10824595,0,1.4664961,0.045765441,1.0056095e-05,0.4654032
+AB,A70 Black,0,0.044,off,0.38389037,1.6279146,1.4147662,0.86906659,1.2395591,0.049101065,0.97512438,0.10091268,0.13879378,0.07957227,-0.15915872,0,1.4661037,0.095872531,1.0624924e-05,0.4656295
+NODE,A70 Black,0,0.005,off,0.38389037,1.6279146,1.0685456,0.6563892,0.92794753,0.16471401,0.024875622,0.090603583,,0.07957227,0.044245691,0,1.45376,0.024046028,0.00036336443,2.1637951
+NODE,A70 Black,0,0.01,off,0.38389037,1.6279146,1.1515151,0.70735594,1,0.13199998,0.28358209,0.083555797,0.083215758,0.07957227,-0.0075467071,0,1.4522338,0.04913673,0.00042887349,2.2156696
+NODE,A70 Black,0,0.022,off,0.38389037,1.6279146,1.278427,0.78531573,1.110213,0.084848227,0.71641791,0.074344123,0.097079732,0.07957227,-0.041985988,0,1.4506927,0.1091235,0.00050146289,2.2548103
+NODE,A70 Black,0,0.044,off,0.38389037,1.6279146,1.4166948,0.8702513,1.2302877,0.041603556,0.9800995,0.062196402,0.10145765,0.07957227,-0.054542491,0,1.4494683,0.18097304,0.00056434097,2.2496765
+AB,A95 Grey,0,0.005,off,0.26654874,3.1611873,3.503387,1.1082503,0.78274943,0.15185251,0.60199005,0.21140112,0.22270811,0.11378773,-0.74343019,0,1.2824492,0.0029188319,0.0012867678,0.449619
+AB,A95 Grey,0,0.01,off,0.26654874,3.1611873,4.4757452,1.4158431,1,0.36842347,0.0099502488,0.18866653,0.22187099,0.11378773,-1.4461088,0,1.2786117,0.014416084,0.0017239862,0.4393559
+AB,A95 Grey,0,0.022,off,0.26654874,3.1611873,6.105561,1.9314139,1.364144,0.6994894,0.0099502488,0.40345207,0.21406344,0.11378773,-1.8827467,0,1.2751652,0.080857177,0.0020781742,0.4747751
+AB,A95 Grey,0,0.044,off,0.26654874,3.1611873,7.2151194,2.2824081,1.6120488,0.93548808,0.0099502488,0.6046677,0.20915035,0.11378773,-1.7752278,0,1.2729071,0.14740964,0.0022840773,0.435872
+NODE,A95 Grey,0,0.005,off,0.26654874,3.1611873,3.6524591,1.1554074,0.81590218,0.16054913,0.64676617,0.14437383,0.22074581,0.11378773,-0.81076628,0,1.2791439,0.0059724203,0.0015757871,2.0643023
+NODE,A95 Grey,0,0.01,off,0.26654874,3.1611873,4.4765895,1.4161102,1,0.39947851,0.059701493,0.12752993,0.2205537,0.11378773,-1.5789935,0,1.276441,0.017735541,0.0018622591,2.1198776
+NODE,A95 Grey,0,0.022,off,0.26654874,3.1611873,6.4205273,2.0310493,1.4342453,0.73259152,0.054726368,0.37388879,0.21744065,0.11378773,-1.9907119,0,1.2741885,0.081908651,0.0020637109,2.2294324
+NODE,A95 Grey,0,0.044,off,0.26654874,3.1611873,7.7789135,2.4607569,1.7376875,0.98700103,0.054726368,0.68968264,0.21146562,0.11378773,-2.1291925,0,1.2726858,0.1546339,0.0021991639,2.0595565

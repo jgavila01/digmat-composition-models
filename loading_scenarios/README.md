@@ -7,10 +7,7 @@ published model: the checkpoints and the data are only read. The tests in plane 
 and Boyce (2026):
 B. Shen and M. C. Boyce, Composition-dependent nonlinear viscoelastic-viscoplastic behavior and constitutive framework
 for digitally mixed polymers spanning the glass transition, arXiv:2609.04399.
-
-These tests are not yet public. Every input and result of Figs. 10, S13 and S14 contains them or depends on them, so
-those files and the three figures are held back until the tests are public (see [Not included](#not-included)); the
-code that makes them is included.
+Their two workbooks are in `data_raw/ShenBoyce_2026-11-23/`.
 
 ## Figures and tables of the paper
 
@@ -28,13 +25,12 @@ Run the commands from `loading_scenarios/` unless noted, with Python 3.13. The f
 `invariants_energy.png`) and `figures/fem/` (Fig. S-F1: `fem_algorithm_sm.png`; Fig. 7C: `crown_A60.png`; Fig. S-F2:
 `channel_friction_sm.png`); every figure script also writes a caption text file next to the PNG, and
 `fig_main_newmodes.py --measure both` writes true-stress copies to `figures/true/`. With `--out`, a figure goes
-elsewhere (a folder for the scripts of this folder, a PNG path for those in `fem/`). Of these figures, Figs. 7C, S-F1
-and S-F2 are included; all three are drawn from the channel-die runs of `fem/crown_channel.py`, and Figs. 7C and S-F2
-also need the channel-die tests of the crown disks, which are not yet public, so these two cannot be redrawn until
-then. Figs. 10, S13 and S14 cannot be redrawn from this repository yet (see [Not included](#not-included)).
+elsewhere (a folder for the scripts of this folder, a PNG path for those in `fem/`). All six figures are included as
+used in the paper. Figs. 7C, S-F1 and S-F2 are drawn from the channel-die runs of `fem/crown_channel.py`, and Figs. 7C
+and S-F2 also need the channel-die tests of the crown disks, which are not yet public, so these two cannot be redrawn
+until then.
 
-The figures read saved results, so they redraw in seconds. The results, which are not included because they contain
-the tests or are derived from them, are made by:
+The figures read saved results, so they redraw in seconds. The results (included) are made by:
 
 | Results | Command | Run time |
 |---|---|---|
@@ -61,10 +57,11 @@ the figure's panels.
 | `fig_surface_panels.py` | Row C of Fig. 10 and S14: the stress surface with the measured paths |
 | `fig_sm_invariants_energy.py` | Fig. S13: the tests in the invariant plane and the free energy of the NODE springs |
 | `paper_style.py`, `fig_newdata.py` | Shared figure conventions and helpers (`fig_newdata.py` can also draw preliminary figures that the paper does not use) |
-| `results/` | `node_checks.txt`, the report of `ls_node.py` (checks 0-4, from public data only), is included; the six result files listed above and the other files there are not |
-| `figures/` | Figs. 7C, S-F1 and S-F2 as used in the paper (`figures/fem/crown_A60.png`, `fem_algorithm_sm.png`, `channel_friction_sm.png`); Figs. 10, S13 and S14 are not included |
+| `data_raw/` | The plane-strain compression and uniaxial tension tests (two workbooks, `ShenBoyce_2026-11-23/`), read through `ls_newdata.py` |
+| `results/` | The result files listed above (with the run log `newdata_summary.txt`) and `node_checks.txt`, the report of `ls_node.py` (checks 0-4) |
+| `figures/` | Figs. 10, S13, S14, 7C, S-F1 and S-F2 as used in the paper (`figures/main/`, `figures/sm/`, `figures/fem/`) |
 | `fem/` | The finite-element model with the trained material law, its checks, the channel-die runs of Fig. 7C and the coin example: see `fem/README.md` |
-| `exploration/` | The code of the small-strain-weighted A95 variant drawn in the lower inset of Fig. 10B (NODE springs) and the code it imports; its run is not included: see `exploration/README.md` |
+| `exploration/` | The small-strain-weighted A95 variant drawn in the lower inset of Fig. 10B (NODE springs): its code, the code it imports, its run and its comparison with the published model: see `exploration/README.md` |
 
 ## Inputs from the rest of the repository
 
@@ -83,17 +80,6 @@ matplotlib substitutes its own and the PNG files are not byte-identical to the p
 
 ## Not included
 
-- The plane-strain and tension tests of Shen and Boyce (2026), two workbooks in `data_raw/ShenBoyce_2026-11-23/`
-  (received on 23 Nov 2026), are not yet public. The workbooks and every data or result file made from them are held
-  back until the tests are public: the six result files of `predict_newdata.py`, `stress_surface.py` and
-  `convexity_springs.py` (`results/`), Fig. 10, S13 and S14 (`figures/main/`, `figures/sm/`), the run of the A95
-  variant of Fig. 10B and its comparison with the published model (`exploration/`), and the results of the part
-  `activity` of the finite-element checks (`fem/results/parts/activity_*.json`). The code that makes them is included.
-  `ls_newdata.py` reads the workbooks, so none of these files can be remade from this repository until then. A few
-  summary values derived from these tests remain in public files, none of them a measured stress: the strain extents
-  of the tests (the calibrated range in `fem/fem_crown.py`, repeated in the finite-element logs and the coin
-  results), the largest model-internal ratios over the test paths in `fem/results/checks.txt`, and the model stresses
-  at the tests' peak strains that `predict_newdata.py` keeps as a smoke-test reference.
 - The channel-die tests of the printed crown disks (B. Shen, Dec 2026; `fem/experimental/`: the force records and
   videos), new tests of this paper, are not yet public. `fem/crown_channel_figure.py` (Fig. 7C),
   `fem/channel_sm_figure.py` (Fig. S-F2) and `fem/channel_friction_calibration.py` need them. Figs. 7C and S-F2 are
