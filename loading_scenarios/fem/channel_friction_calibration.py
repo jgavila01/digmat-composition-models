@@ -22,8 +22,7 @@ frictionless finite-element runs (AB springs).
               kept for comparison only.
 
 Writes results/channel/friction_calibration.json; the FE runs use tau_s rounded to 0.1 kPa (crown_channel.py
---wall-tau, tau0_used_kPa). Needs the channel-die tests (experimental/, not yet public), so it cannot be rerun from
-this repository; its output, results/channel/friction_calibration.json, is included.
+--wall-tau, tau0_used_kPa). Reads the channel-die tests in experimental/ (README there).
 usage: py -3.13 -B channel_friction_calibration.py
 """
 import itertools
@@ -112,8 +111,7 @@ def wall_pressure(z, d_ref=D_REF):
 
 def main():
     if not XLSX.exists():
-        sys.exit(f"{XLSX.name} not found in experimental/: the channel-die tests are not yet public, so the "
-                 "calibration cannot be rerun; its output, results/channel/friction_calibration.json, is included")
+        sys.exit(f"{XLSX.name} not found in experimental/ (the channel-die tests, README there)")
     wb = openpyxl.load_workbook(XLSX, data_only=True, read_only=True)
     out = {}
     print(f"delta_ref = {D_REF} mm; plateau window {PLATEAU} mm; tau_s from {CAL_CROWN}, used for every crown")

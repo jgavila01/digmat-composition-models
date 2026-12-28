@@ -7,7 +7,7 @@ friction f_p of each crown, measured on its tests, added with the sign of the pl
 (channel_friction_calibration.py). One force scale.
 Until 21 Dec 2026 this figure also had two rows on the friction model and on how tau_s and f_p were obtained.
 
-Saved results only: results/channel/friction_calibration.json, the tests (experimental/, not public) and the runs
+Saved results only: results/channel/friction_calibration.json, the tests (experimental/) and the runs
 channel_<crown>crown_<spring>_m20.npz (without friction) and _m20_tau<tau_s>kPa.npz (tau_s = tau0_used_kPa).
 
 Usage (from loading_scenarios/fem):  py -3.13 -B channel_sm_figure.py [--out PNG]

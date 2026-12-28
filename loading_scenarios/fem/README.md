@@ -20,9 +20,9 @@ The coin runs (`results/crown_A60crown_AB_m20` and `crown_A60crown_NODE_m20`: `.
 included. The channel-die runs are included too (`results/channel/`: the 12 runs with their logs, the check reports
 and `friction_calibration.json`), so `fem_algorithm_figure.py` redraws Fig. S-F1 in seconds. Fig. 7C, Fig. S-F2 and
 the friction calibration (`crown_channel_figure.py`, `channel_sm_figure.py`, `channel_friction_calibration.py`) also
-need the channel-die tests, which are not yet public; the PNG files of Figs. 7C, S-F1 and S-F2 are included as
-published (`../figures/fem/`). The checks (`fem_checks.py`, the
-verification tests of Appendix F) need the code, the published model and the training curves; their
+read the force records of the channel-die tests (`experimental/`, which also holds a video of each test; README
+there); the PNG files of Figs. 7C, S-F1 and S-F2 are included as published (`../figures/fem/`). The checks
+(`fem_checks.py`, the verification tests of Appendix F) need the code, the published model and the training curves; their
 part `activity` also runs the model along the plane-strain and tension tests (`../data_raw/`). Its part files
 (`results/parts/activity_AB.json` and `activity_NODE.json`) hold one row per path (the 20 training curves, the 15 test
 blocks and the 15 patch paths), and `results/checks.txt` keeps their summary (the largest values of each group).
@@ -43,6 +43,7 @@ blocks and the 15 patch paths), and `results/checks.txt` keeps their summary (th
 | `channel_friction_figure.py` | The 3D render of the channel die (`render3d`, with the inch layout and arrow helpers) for panel C of Fig. 7, used by `crown_channel_figure.py` |
 | `channel_friction_calibration.py` | f_p of each crown (measured) and tau_s from the A60 tests, used for the three crowns; p_w and the implied mu_eff (section "Channel-die tests") -> `results/channel/friction_calibration.json` |
 | `channel_sm_figure.py` | `../figures/fem/channel_friction_sm.png` and its caption: Fig. S-F2, the force against platen displacement of the three crowns (tests, FE without and with friction) |
+| `experimental/` | The channel-die tests of the crown disks: the force records (one workbook) and a video of each test (README there) |
 | `crown_channel_figure.py` | `../figures/fem/crown_A60.png` and its caption: panel C of the paper's Fig. 7 (geometry and mesh, sigma_1 and NODE - AB of the A60 crown, force against platen displacement of the three crowns: tests and FE with friction); `--force a60` draws the A60 crown alone |
 
 `fem_checks.py --check-figures` also draws diagnostic figures into `results/check_figures/` (not written by default and
@@ -324,7 +325,7 @@ py -3.13 -B fem_checks.py --part integrator --spring AB
 
 ## Channel-die tests of the printed crown disks (plane strain, wall friction)
 
-**Tests** (not yet public, `experimental/`): disks of 40 mm diameter and 10.5 mm thickness, an A30 Black matrix with
+**Tests** (`experimental/`, README there): disks of 40 mm diameter and 10.5 mm thickness, an A30 Black matrix with
 the crown in A60 Black, A70 Black or A95 Grey through the thickness, compressed across the vertical diameter between
 flat platens inside a channel whose walls hold the two faces (plane strain): the top platen moves 4.8 mm (diametral
 strain 0.12) at 0.4 mm/s (0.01 /s) and back; two tests per crown, with videos.
@@ -358,8 +359,8 @@ the Kirchhoff stress and the Cauchy-Green tensor of the paper).
   non-negative energy (to round-off); a rigid translation gives the force 2 tau_s A exactly.
 - Platen-wall friction acts on the platen only, so it is not in the FE model: a constant force f_p opposing the
   platen motion, added to the FE force, F = F_FE + f_p sign(v_p).
-- Calibration (`channel_friction_calibration.py` -> `results/channel/friction_calibration.json`; the script needs the
-  tests, and its output is included; since 21 Dec 2026 one tau_s for the three crowns): f_p = minus the force plateau
+- Calibration (`channel_friction_calibration.py` -> `results/channel/friction_calibration.json`; it reads the
+  tests in `experimental/`; since 21 Dec 2026 one tau_s for the three crowns): f_p = minus the force plateau
   of the unloading leg after lift-off (median for 0.3 < delta < 1.0 mm, mean of the two tests), measured on each
   crown: 5.81 / 2.15 / 5.83 N (A60 / A70 / A95).
   tau_s, the effective friction stress, from ONE experiment, the A60 tests: at delta = 4 mm the loop width of the tests
@@ -404,9 +405,9 @@ py -3.13 -B fem_planestrain.py --check [--spring NODE]                   # the e
 py -3.13 -B fem_friction_checks.py                                       # the wall-friction checks (seconds)
 py -3.13 -B crown_channel.py --mapping A70crown --spring NODE            # no wall friction
 py -3.13 -B crown_channel.py --mapping A70crown --spring NODE --wall-tau 3.8   # tau_s = 3.8 kPa
-py -3.13 -B channel_friction_calibration.py                              # f_p of each crown, tau_s of A60 (needs the tests)
-py -3.13 -B crown_channel_figure.py                                      # Fig. 7C (--force a60: the A60 crown alone; needs the tests)
-py -3.13 -B channel_sm_figure.py                                         # Fig. S-F2, force of the three crowns (needs the tests)
+py -3.13 -B channel_friction_calibration.py                              # f_p of each crown, tau_s of A60
+py -3.13 -B crown_channel_figure.py                                      # Fig. 7C (--force a60: the A60 crown alone)
+py -3.13 -B channel_sm_figure.py                                         # Fig. S-F2, force of the three crowns
 py -3.13 -B fem_algorithm_figure.py                                      # Fig. S-F1, the implementation
 ```
 

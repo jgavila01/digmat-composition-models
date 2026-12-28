@@ -29,10 +29,9 @@ visco/nn_flow/figs/
 loading_scenarios/fem/geometry/*
 !loading_scenarios/fem/geometry/columbia_crown_round.png
 
-# Channel-die tests of the printed crown disks (B. Shen, Dec 2026): not yet public; their force records and videos are
-# held back. The channel-die finite-element runs, the result of the friction calibration (friction_calibration.json)
-# and Figs. 7C and S-F2 (loading_scenarios/figures/fem/) are published.
-loading_scenarios/fem/experimental/
+# Channel-die tests of the printed crown disks: the force records and videos are published; the tracking of the test
+# videos for Video S1 is not (it is made by the video scripts, which are not published either)
+loading_scenarios/fem/experimental/video_analysis/
 
 # loading_scenarios: only the code and results that the paper uses (see loading_scenarios/README.md)
 loading_scenarios/videos/

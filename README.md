@@ -37,7 +37,7 @@ flowchart LR
 | `visco/` | Viscoelastic models: equilibrium branch A plus rate-dependent branches B and C, with a neural-network flow (`nn_flow/`) or closed-form flow laws (`semiclosed_flow/`); the B/C time integrator (`bc_integrator.py`) and its certificate (`certificate/`) | Figs. 6, 7A–B, 8, 9, S3–S12, S-D1 |
 | `data_uniaxial/` | Uniaxial compression tests (one workbook per material) and the equilibrium curves extracted from them | Data |
 | `data_visco/` | The multi-rate load/unload curves of the A-series extracted from those workbooks, and the training files of the viscoelastic models | Data |
-| `loading_scenarios/` | The plane-strain compression and uniaxial tension tests, the code that runs the published viscoelastic model in these states and its results, and a finite-element code with the trained material law (`fem/`) | Figs. 7C, 10, S13, S14, S-F1, S-F2; the verification tests of Appendix F |
+| `loading_scenarios/` | The plane-strain compression and uniaxial tension tests, the code that runs the published viscoelastic model in these states and its results, and a finite-element code with the trained material law, with the channel-die tests of the crown disks (`fem/`, `fem/experimental/`) | Figs. 7C, 10, S13, S14, S-F1, S-F2; the verification tests of Appendix F |
 | `paper_figures/` | The code-made panels of the paper and the supplement (PDF) with their index `FIGURES.md`, the script of Figure 1 (`figure1/`), and Fig. S15 with its data (`branch_character/`) | Figs. 1, S15 and the notebook panels |
 | `tools/` | Run the notebooks headless and follow long training jobs | |
 | `docs/` | The figure of this README and the script that draws it | |
@@ -117,9 +117,8 @@ python3.13 -m pip install -r requirements.txt        (Linux, macOS)
 
 ## Reproducing the paper
 
-Every processed data file, trained model and saved result is included; the channel-die tests of the crown disks are
-not (see [Not included](#not-included)). Every figure redraws without retraining, except Figs. 7C and S-F2, which are
-included as published but cannot be redrawn until the channel-die tests are public. To redo a step, keep this order.
+Every test, processed data file, trained model and saved result is included, and every figure redraws without
+retraining. To redo a step, keep this order.
 Commands run from the project folder unless noted. The run times were measured on a 24-core workstation on 4–5 Nov
 2026, with up to 16 training jobs running at once.
 
@@ -174,8 +173,8 @@ Commands run from the project folder unless noted. The run times were measured o
      to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`): `loading_scenarios/` and
      `loading_scenarios/fem/` (READMEs there), with the plane-strain and tension tests in `loading_scenarios/data_raw/`.
      Figs. 7C, S-F1 and S-F2 are drawn from the channel-die runs of the crown disks (`crown_channel.py`); Figs. 7C and
-     S-F2 also need the channel-die tests, which are not yet public, and so does the friction calibration
-     (`channel_friction_calibration.py`), whose result is included.
+     S-F2, and the friction calibration (`channel_friction_calibration.py`), also read the channel-die tests in
+     `loading_scenarios/fem/experimental/`.
 
 ## Figures and tables
 
@@ -183,40 +182,34 @@ Commands run from the project folder unless noted. The run times were measured o
 the variables that set its style. The notebooks write their panels into `paper_figures/` as PDF files (the PNG
 previews written next to them are not part of the repository).
 
-| Figure or table | Made by | Inputs not in this repository |
-|---|---|---|
-| Figure 1 | `paper_figures/figure1/fig1_digital.py` (crown-and-disk drawing of panel E: `crown_disk_image.py`) | |
-| Figure 2, diagram of Figure 3A | schematics, not code | |
-| Figs. 3, 4, 5D, S1, S2 | `hyper/multimatNODE_BoyceData_Josue/multimatNODE_training.ipynb` | |
-| Fig. 5A–C | `hyper/multimatNODE_BoyceData_Josue/LMO_Aseries_Ponly_fair_5fold_ready.ipynb`; five seeds per fold in 5A–B: `lmo_multiseed.py`, `lmo_multiseed_aggregate.py` | |
-| Figs. 6, 7A–B, S3, S5, S7, S8, S10, S-D1 B–C | `visco/nn_flow/nn_flow.ipynb` | |
-| Fig. 7C | `loading_scenarios/fem/crown_channel_figure.py` (from the channel-die runs of `crown_channel.py`) | the channel-die tests of the crown disks |
-| Figs. 8, S9 | `visco/nn_flow/nn_flow_A_plus_B.ipynb` | |
-| Figs. 9, S11, S12 | `visco/semiclosed_flow/semiclosed_flow.ipynb` | |
-| Fig. 10 and Fig. S14 | `loading_scenarios/fig_main_newmodes.py --model NODE` and `--model AB` (lower inset of Fig. 10B: `loading_scenarios/exploration/`) | |
-| Fig. S4 | `visco/nn_flow/FD_branches.ipynb` | |
-| Fig. S6 | `visco/nn_flow/barrier_function.ipynb` (A) and `AB_branch_barrier.ipynb` (B, C) | |
-| Fig. S13 | `loading_scenarios/fig_sm_invariants_energy.py` | |
-| Fig. S15 | `paper_figures/branch_character/fig_branches.py` (data: `branch_timescales.py`, `character_all.py`) | |
-| Fig. S-D1 A, D | `visco/nn_flow/fig_sd1_A_schematic.py`, `visco/nn_flow/fig_sd1_D_epochs_to_target.py` | |
-| Fig. S-F1 | `loading_scenarios/fem/fem_algorithm_figure.py` | |
-| Fig. S-F2 | `loading_scenarios/fem/channel_sm_figure.py` (from the channel-die runs of `crown_channel.py` and `results/channel/friction_calibration.json`) | the channel-die tests of the crown disks |
-| The verification tests that Appendix F refers to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`) | `loading_scenarios/fem/fem_checks.py`, `fem_planestrain.py --check`, `fem_friction_checks.py` | |
+| Figure or table | Made by |
+|---|---|
+| Figure 1 | `paper_figures/figure1/fig1_digital.py` (crown-and-disk drawing of panel E: `crown_disk_image.py`) |
+| Figure 2, diagram of Figure 3A | schematics, not code |
+| Figs. 3, 4, 5D, S1, S2 | `hyper/multimatNODE_BoyceData_Josue/multimatNODE_training.ipynb` |
+| Fig. 5A–C | `hyper/multimatNODE_BoyceData_Josue/LMO_Aseries_Ponly_fair_5fold_ready.ipynb`; five seeds per fold in 5A–B: `lmo_multiseed.py`, `lmo_multiseed_aggregate.py` |
+| Figs. 6, 7A–B, S3, S5, S7, S8, S10, S-D1 B–C | `visco/nn_flow/nn_flow.ipynb` |
+| Fig. 7C | `loading_scenarios/fem/crown_channel_figure.py` (from the channel-die runs of `crown_channel.py` and the tests in `loading_scenarios/fem/experimental/`) |
+| Figs. 8, S9 | `visco/nn_flow/nn_flow_A_plus_B.ipynb` |
+| Figs. 9, S11, S12 | `visco/semiclosed_flow/semiclosed_flow.ipynb` |
+| Fig. 10 and Fig. S14 | `loading_scenarios/fig_main_newmodes.py --model NODE` and `--model AB` (lower inset of Fig. 10B: `loading_scenarios/exploration/`) |
+| Fig. S4 | `visco/nn_flow/FD_branches.ipynb` |
+| Fig. S6 | `visco/nn_flow/barrier_function.ipynb` (A) and `AB_branch_barrier.ipynb` (B, C) |
+| Fig. S13 | `loading_scenarios/fig_sm_invariants_energy.py` |
+| Fig. S15 | `paper_figures/branch_character/fig_branches.py` (data: `branch_timescales.py`, `character_all.py`) |
+| Fig. S-D1 A, D | `visco/nn_flow/fig_sd1_A_schematic.py`, `visco/nn_flow/fig_sd1_D_epochs_to_target.py` |
+| Fig. S-F1 | `loading_scenarios/fem/fem_algorithm_figure.py` |
+| Fig. S-F2 | `loading_scenarios/fem/channel_sm_figure.py` (from the channel-die runs of `crown_channel.py`, `results/channel/friction_calibration.json` and the tests in `loading_scenarios/fem/experimental/`) |
+| The verification tests that Appendix F refers to (`loading_scenarios/fem/results/checks.txt`, `results/channel/checks_*.txt`) | `loading_scenarios/fem/fem_checks.py`, `fem_planestrain.py --check`, `fem_friction_checks.py` |
 
 The multi-panel layouts, which place these panels and add titles and panel letters, and the schematics are
 manuscript sources and are not included. Figs. 10, S13, S14, 7C, S-F1 and S-F2 are included as published, in
-`loading_scenarios/figures/`; Figs. 7C and S-F2 cannot be redrawn until the channel-die tests are public.
+`loading_scenarios/figures/`.
 
 ## Not included
 
-- The videos made from these results.
+- The videos made from these results, and the tracking of the test videos that Video S1 uses.
 - The multi-panel layouts and the schematics (manuscript sources).
-- The channel-die tests of the printed crown disks (B. Shen, Dec 2026; the force records and videos in
-  `loading_scenarios/fem/experimental/`), which are not yet public. The scripts of Figs. 7C and S-F2 and of the
-  friction calibration (`crown_channel_figure.py`, `channel_sm_figure.py` and `channel_friction_calibration.py` in
-  `loading_scenarios/fem/`) need them. The twelve channel-die finite-element runs and the result of the calibration
-  (`friction_calibration.json`), in `loading_scenarios/fem/results/channel/`, are included, and so are Figs. 7C and
-  S-F2 as published, which cannot be redrawn until the tests are public.
 - All but three of the certificate's reference solutions, and its intermediate outputs: `visco/certificate/cert.py`
   regenerates them.
 - The PNG previews of the panels, and exploratory runs that the paper does not use.
@@ -571,9 +564,8 @@ The uniaxial compression, plane-strain compression and uniaxial tension tests co
 
 If you use the test data, please cite that study as well.
 
-The channel-die tests of the printed crown disks (Fig. 7C, Appendix F; B. Shen, Dec 2026) are new tests of this paper
-and are not yet public; the finite-element runs of these tests, the result of their friction calibration
-(`loading_scenarios/fem/results/channel/friction_calibration.json`) and Figs. 7C and S-F2 are included.
+The channel-die tests of the printed crown disks (Fig. 7C, Appendix F; B. Shen, Dec 2026) are new tests of this paper;
+their force records and videos are in `loading_scenarios/fem/experimental/`.
 
 ## Citation
 
@@ -622,4 +614,4 @@ support from ONR under award N00014-251-2237.
 
 The code (`.py`, `.ipynb` and `.ps1` files) is released under the [MIT License](LICENSE). The data, trained models,
 results, figures and documentation are released under [CC BY 4.0](LICENSE-DATA): reuse them freely, citing the paper.
-Third-party trademarks and logos are not licensed. The Columbia University crown (the coin of Figs. 1E and 7C, `loading_scenarios/fem/geometry/columbia_crown_round.png` and the files made from it) is a trademark of Columbia University, used here with permission; it is not covered by the licenses of this repository.
+Third-party trademarks and logos are not licensed. The Columbia University crown (the coin of Figs. 1E and 7C, `loading_scenarios/fem/geometry/columbia_crown_round.png` and the files made from it, and the printed disks in the test videos of `loading_scenarios/fem/experimental/Crown/`) is a trademark of Columbia University, used here with permission; it is not covered by the licenses of this repository.

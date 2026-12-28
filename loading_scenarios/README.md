@@ -15,9 +15,9 @@ Their two workbooks are in `data_raw/ShenBoyce_2026-11-23/`.
 |---|---|---|---|
 | Fig. 10 (NODE springs) and Fig. S14 (Arruda-Boyce springs) | `fig_main_newmodes.py` | `py -3.13 -B fig_main_newmodes.py --model both --measure nominal` | a few seconds |
 | Fig. S13 | `fig_sm_invariants_energy.py` | `py -3.13 -B fig_sm_invariants_energy.py --workers 8` | about 30 s |
-| Fig. 7C | `fem/crown_channel_figure.py` (from the channel-die runs of `fem/crown_channel.py`) | `py -3.13 -B crown_channel_figure.py` (in `fem/`) | about 10 s |
+| Fig. 7C | `fem/crown_channel_figure.py` (from the channel-die runs of `fem/crown_channel.py` and the tests in `fem/experimental/`) | `py -3.13 -B crown_channel_figure.py` (in `fem/`) | about 10 s |
 | Fig. S-F1 | `fem/fem_algorithm_figure.py` | `py -3.13 -B fem_algorithm_figure.py` (in `fem/`) | a few seconds |
-| Fig. S-F2 | `fem/channel_sm_figure.py` (from the channel-die runs of `fem/crown_channel.py` and `fem/results/channel/friction_calibration.json`) | `py -3.13 -B channel_sm_figure.py` (in `fem/`) | seconds |
+| Fig. S-F2 | `fem/channel_sm_figure.py` (from the channel-die runs of `fem/crown_channel.py`, `fem/results/channel/friction_calibration.json` and the tests in `fem/experimental/`) | `py -3.13 -B channel_sm_figure.py` (in `fem/`) | seconds |
 | The verification tests that Appendix F refers to (`fem/results/checks.txt`, `fem/results/channel/checks_*.txt`) | `fem/fem_checks.py`, `fem/fem_planestrain.py --check`, `fem/fem_friction_checks.py` | see `fem/README.md` | parts of up to about 10 min |
 
 Run the commands from `loading_scenarios/` unless noted, with Python 3.13. The figures are written to `figures/main/`
@@ -27,8 +27,7 @@ Run the commands from `loading_scenarios/` unless noted, with Python 3.13. The f
 `fig_main_newmodes.py --measure both` writes true-stress copies to `figures/true/`. With `--out`, a figure goes
 elsewhere (a folder for the scripts of this folder, a PNG path for those in `fem/`). All six figures are included as
 used in the paper. Figs. 7C, S-F1 and S-F2 are drawn from the channel-die runs of `fem/crown_channel.py`, and Figs. 7C
-and S-F2 also need the channel-die tests of the crown disks, which are not yet public, so these two cannot be redrawn
-until then.
+and S-F2 also read the channel-die tests of the crown disks (`fem/experimental/`).
 
 The figures read saved results, so they redraw in seconds. The results (included) are made by:
 
@@ -60,7 +59,7 @@ the figure's panels.
 | `data_raw/` | The plane-strain compression and uniaxial tension tests (two workbooks, `ShenBoyce_2026-11-23/`), read through `ls_newdata.py` |
 | `results/` | The result files listed above (with the run log `newdata_summary.txt`) and `node_checks.txt`, the report of `ls_node.py` (checks 0-4) |
 | `figures/` | Figs. 10, S13, S14, 7C, S-F1 and S-F2 as used in the paper (`figures/main/`, `figures/sm/`, `figures/fem/`) |
-| `fem/` | The finite-element model with the trained material law, its checks, the channel-die runs of Fig. 7C and the coin example: see `fem/README.md` |
+| `fem/` | The finite-element model with the trained material law, its checks, the channel-die tests of the crown disks (`fem/experimental/`) and their runs for Fig. 7C, and the coin example: see `fem/README.md` |
 | `exploration/` | The small-strain-weighted A95 variant drawn in the lower inset of Fig. 10B (NODE springs): its code, the code it imports, its run and its comparison with the published model: see `exploration/README.md` |
 
 ## Inputs from the rest of the repository
@@ -80,14 +79,8 @@ matplotlib substitutes its own and the PNG files are not byte-identical to the p
 
 ## Not included
 
-- The channel-die tests of the printed crown disks (B. Shen, Dec 2026; `fem/experimental/`: the force records and
-  videos), new tests of this paper, are not yet public. `fem/crown_channel_figure.py` (Fig. 7C),
-  `fem/channel_sm_figure.py` (Fig. S-F2) and `fem/channel_friction_calibration.py` need them. Figs. 7C and S-F2 are
-  included as used in the paper (`figures/fem/crown_A60.png`, `channel_friction_sm.png`), and so are the twelve
-  channel-die finite-element runs (`fem/results/channel/`) and the output of the calibration
-  (`fem/results/channel/friction_calibration.json`); the two figures and the calibration cannot be redone until the
-  tests are public.
-- The videos made from these results, and exploratory runs that the paper does not use.
+- The videos made from these results (with the tracking of the test videos that Video S1 uses), and exploratory runs
+  that the paper does not use.
 
 ## Known limitations
 

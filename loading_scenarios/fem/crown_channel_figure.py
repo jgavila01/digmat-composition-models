@@ -13,7 +13,7 @@ compressed in a channel die (plane strain), against the two tests. One row, one 
      tau_s of the faces on the walls in the run, the code's tau0, and the platen friction f_p added with the sign of
      the platen motion; both from channel_friction_calibration.py. The tests are solid lines and the models broken
      lines, as in panel A of Figure 7.
-Saved runs and the tests (experimental/, not yet public). main() always loads the four A60 runs (crown_channel.py
+Saved runs and the tests (experimental/). main() always loads the four A60 runs (crown_channel.py
 --mapping A60crown --spring {NODE,AB} [--wall-tau 3.8]: NODE and AB, without and with friction; sub-panels 2-3 draw
 the runs with friction); the overlay also needs the A70crown and A95crown NODE runs with friction (--wall-tau 3.8).
 A NODE run that does not exist yet is replaced by the AB run with the same friction (stated on the figure, in the
