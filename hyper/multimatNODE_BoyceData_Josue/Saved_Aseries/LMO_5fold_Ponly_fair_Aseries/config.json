@@ -1,0 +1,51 @@
+{
+    "MATERIAL_ORDER": [
+        "A30 Black",
+        "A50 Black",
+        "A70 Black",
+        "A85 Grey",
+        "A95 Grey"
+    ],
+    "MODEL_ORDER": [
+        "NODE_Ponly",
+        "NeoHookean_Ponly",
+        "Fung_Ponly",
+        "ArrudaBoyce_Ponly",
+        "ArrudaBoyce_Ponly_barrier"
+    ],
+    "MODEL_LABELS": {
+        "NODE_Ponly": "NODE P-only",
+        "NeoHookean_Ponly": "Neo-Hookean P-only",
+        "Fung_Ponly": "Fung P-only",
+        "ArrudaBoyce_Ponly": "AB P-only",
+        "ArrudaBoyce_Ponly_barrier": "AB P-only + barrier"
+    },
+    "EPOCHS_BY_MODEL": {
+        "NODE_Ponly": 5000,
+        "NeoHookean_Ponly": 5000,
+        "Fung_Ponly": 15000,
+        "ArrudaBoyce_Ponly": 15000,
+        "ArrudaBoyce_Ponly_barrier": 15000
+    },
+    "LR_BY_MODEL": {
+        "NODE_Ponly": 0.001,
+        "NeoHookean_Ponly": 0.002,
+        "Fung_Ponly": 0.002,
+        "ArrudaBoyce_Ponly": 0.002,
+        "ArrudaBoyce_Ponly_barrier": 0.002
+    },
+    "VAL_FRACTION": 0.15,
+    "PONLY_SEED": 777,
+    "NODE_HIDDEN": [
+        32,
+        32
+    ],
+    "NODE_E_HIDDEN": [
+        16
+    ],
+    "NODE_STEPS": 40,
+    "NODE_L2": 1e-06,
+    "N_MIN_AB": 2.0,
+    "AB_BARRIER_FRACTION": 0.05,
+    "AB_BARRIER_EPS": 1e-06
+}

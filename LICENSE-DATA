@@ -1,0 +1,29 @@
+Data license: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Copyright (c) 2026 Josué García-Ávila, Beijun Shen, Manuel K. Rausch, Mary C. Boyce and Adrián Buganza-Tepole
+
+Scope. Every file in this repository that is not code is licensed under CC BY 4.0. This includes:
+- the test data in data_uniaxial/ (the compression workbooks and the equilibrium curves extracted from them) and
+  data_visco/ (the multi-rate load/unload curves and the training files built from them);
+- the converted data in hyper/DataConverted/;
+- the trained models with their training histories and metrics: hyper/multimatNODE_BoyceData_Josue/
+  (multimatNODE_model.pkl and Saved_Aseries/), visco/nn_flow/saved/, visco/nn_flow/AB_branch_barrier/,
+  visco/nn_flow/FD_branches/ and visco/semiclosed_flow/saved/;
+- the results: visco/certificate/ (references, benchmark and results), loading_scenarios/fem/results/ and
+  loading_scenarios/results/node_checks.txt;
+- the figures and figure data: paper_figures/ (the panels, their tables and the data in figure1/ and
+  branch_character/), loading_scenarios/figures/, visco/semiclosed_flow/figs/ and docs/figures/;
+- the documentation (README.md and the other Markdown files).
+The code (.py, .ipynb and .ps1 files) is licensed under the MIT License in LICENSE.
+
+Third-party marks. Trademarks and logos of third parties are not licensed under CC BY 4.0 or under the MIT License,
+whether or not they appear in a file of this repository. They remain the property of their owners. The Columbia
+University crown (the coin of Figs. 1E and 7C, loading_scenarios/fem/geometry/columbia_crown_round.png and the files
+made from it) is a trademark of Columbia University, used here with permission.
+
+Attribution. Cite the preprint:
+J. García-Ávila, B. Shen, M. K. Rausch, M. C. Boyce and A. Buganza-Tepole. Data-Driven Discovery of
+Composition-Dependent Constitutive Models for Hyperelasticity and Viscoelasticity of Digital Materials.
+arXiv:2609.04541v2, 2026. https://arxiv.org/abs/2609.04541

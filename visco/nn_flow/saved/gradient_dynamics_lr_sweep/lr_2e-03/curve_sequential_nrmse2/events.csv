@@ -1,0 +1,2 @@
+run_id,learning_rate,lr_tag,approach,epoch,optimizer_step,event,detail
+lr_2e-03__curve_sequential_nrmse2,0.002,lr_2e-03,curve_sequential_nrmse2,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.

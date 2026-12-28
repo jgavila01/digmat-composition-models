@@ -1,0 +1,29 @@
+{
+ "spring": "AB",
+ "n_sub": 4,
+ "scheme": "sdirk2",
+ "n_local": 6,
+ "elements": 2000,
+ "gauss_points": 8000,
+ "dofs": 4182,
+ "free_dofs": 4049,
+ "build_s": 0.0632624002173543,
+ "compile_first_call_s": 5.234579800162464,
+ "element_eval_s": 0.2521722000092268,
+ "assembly_s": 0.002215099986642599,
+ "solve_s": 0.011759100016206503,
+ "per_iteration_s": 0.2661464000120759,
+ "step_newton_iterations": 5,
+ "step_s": 1.5784328000154346,
+ "local_res": 5.717105564934446e-16,
+ "cpu": "Intel64 Family 6 Model 198 Stepping 2, GenuineIntel",
+ "cores": 24,
+ "jax": "0.11.2",
+ "_code": {
+  "fem_core": "2cadec418dfe0a4a6a5b054ac608c5ab",
+  "fem_checks": "d5910c4be577e2197b61721ab97871c7",
+  "ls_models": "70f0efd2b76b3f90eafb22be32a21940",
+  "ls_node": "9e55964fb58a37781eff38701b6cbf81"
+ },
+ "_written": "2026-12-27 19:24:55"
+}

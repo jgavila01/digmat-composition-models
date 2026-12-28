@@ -1,0 +1,231 @@
+FE core checks: fem_core.py against the trained model (written by fem_checks.py --report)
+Run 2026-12-27 19:27; fem_core.py md5 2cadec418dfe0a4a6a5b054ac608c5ab; fem_checks.py md5 bdf304a72dadbfc8d81352409c2137f5; ls_models.py md5 70f0efd2b76b3f90eafb22be32a21940; ls_node.py md5 9e55964fb58a37781eff38701b6cbf81; jax 0.11.2, x64; Intel64 Family 6 Model 198 Stepping 2, GenuineIntel
+Parts read: 20 (a60_AB, a60_NODE, activity_AB, activity_NODE, integrator_AB, integrator_NODE, ps_AB, ps_NODE, series_AB, series_NODE, tangent_AB, tangent_NODE, timing_AB_m4, timing_AB_m8, timing_NODE_m4, timing_NODE_m8, uc_AB, uc_NODE, ut_AB, ut_NODE); written by the current code (md5 of fem_core, fem_checks, ls_models, ls_node): all
+
+Reference: ls_models.simulate (Radau on every sample interval, rtol 1e-11, atol 1e-13) with the model of the paper,
+AB springs (ls_models.Model) or NODE springs (ls_node.ModelNODE), at the same samples as the FE run (lam1 linear in t
+between samples), with the lam_v bound of the training code widened (the FE has no such bound; on the patch paths the
+bound is not reached anyway, see (1)). Tolerance of (1)-(3) and (5): max |dP| / max |P| < 0.002.
+Chosen setting: SDIRK2 with 8 substeps per load step, 6 local Newton iterations, 100 load steps per leg, preceded at t = 0 and at every reversal by geometric steps from 0.001 s growing by 1.25. Patch: 3 x 2 Q1 elements on 3 x 2 mm, two interior nodes
+moved (distorted), thickness 1 mm; P11 = reaction / (height x thickness).
+
+== 0. The saturation P_SCALE tanh(P_b / P_SCALE) and the cap tau_f = min(tau, lam1 P_SCALE / sqrt 3) of the trained code
+   Paths: training = the 20 training curves (5 materials x 4 rates, uniaxial compression, lam_v bound as trained);
+   test = the 15 blocks of the 23 Nov data (A30, A70, A95: plane strain at 2 rates, tension at 3 orientations);
+   patch = the paths of (1)-(3). tau / cap and the AB chain stretch are maxima over every evaluation of the Radau
+   right-hand side (Newton trial states included), so they are upper bounds of the values on the solution.
+   AB training paths (20): max |unsaturated branch P| / P_SCALE 0.172 (A95 training uniaxial compression 0.5 /s); effect of the tanh on the total P <= 4.0e-03 of the peak (A95 training uniaxial compression 0.5 /s); tau / cap <= 0.179
+   AB test paths (15): max |unsaturated branch P| / P_SCALE 0.026 (A95 plane strain 0.01 /s); effect of the tanh on the total P <= 1.1e-04 of the peak (A95 plane strain 0.01 /s); tau / cap <= 0.022
+   AB patch paths (15): max |unsaturated branch P| / P_SCALE 0.039 (A95 patch uniaxial compression 0.5 0.01 /s); effect of the tanh on the total P <= 2.4e-04 of the peak (A95 patch uniaxial compression 0.5 0.01 /s); tau / cap <= 0.088
+   AB clamp of the chain stretch (x <= 0.9999): spring C reaches x = 1.000458 on the training paths (A95 Grey training uniaxial compression 0.5 /s: the clamp acts there), 0.999931 on the test and patch paths (A95 patch uniaxial compression 0.5 0.01 /s)
+   NODE training paths (20): max |unsaturated branch P| / P_SCALE 0.185 (A95 training uniaxial compression 0.5 /s); effect of the tanh on the total P <= 4.5e-03 of the peak (A95 training uniaxial compression 0.5 /s); tau / cap <= 0.232
+   NODE test paths (15): max |unsaturated branch P| / P_SCALE 0.027 (A95 plane strain 0.01 /s); effect of the tanh on the total P <= 1.2e-04 of the peak (A95 plane strain 0.01 /s); tau / cap <= 0.023
+   NODE patch paths (15): max |unsaturated branch P| / P_SCALE 0.039 (A95 patch uniaxial compression 0.5 0.01 /s); effect of the tanh on the total P <= 2.4e-04 of the peak (A95 patch uniaxial compression 0.5 0.01 /s); tau / cap <= 0.046
+   Decision: the cap is a hard min that is never reached (tau / cap < 1 on every path) -> dropped in the FE, with
+   tau / cap_min monitored at every Gauss point (cap_min uses the smallest principal stretch, so it is conservative).
+   The tanh is smooth and acts a little (up to 5e-3 of the peak on the fastest training curves, <= 3e-4 on the test
+   and patch paths) -> kept, in invariant form, so the FE reproduces the trained code; max |T| / P_SCALE is monitored.
+
+== 1. Homogeneous uniaxial tension (lateral edges free), load-unload at 0.01 /s
+   AB springs, chosen setting: PASS (worst 4.86e-06)
+      A30 0.01 /s: max |dP| / max |P| = 9.57e-07 (unloading, 124 steps after the turn); peak 0.2364 MPa; 248 steps; Newton <= 2 (mean 1.82); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 1.4e-05; to lam 1.5
+      A70 0.01 /s: max |dP| / max |P| = 4.86e-06 (unloading, 19 steps after the turn); peak 0.6739 MPa; 246 steps; Newton <= 2 (mean 1.83); local residual <= 1e-16; homogeneity |F - mean F| <= 2e-15; lateral stretch error 3.6e-05; to lam 1.4
+      A95 0.01 /s: max |dP| / max |P| = 3.73e-06 (loading); peak 3.133 MPa; 242 steps; Newton <= 2 (mean 1.83); local residual <= 1e-16; homogeneity |F - mean F| <= 2e-15; lateral stretch error 2.9e-06; to lam 1.25
+      monitors: tau / cap_min <= 0.009; max |T| / P_SCALE <= 0.007; AB chain stretch x_C <= 0.999601 (clamp 0.9999)
+      reference with the lam_v bound as trained, A30: 0 bound hits, peak 0.2364 MPa (widened: 0.2364 MPa)
+      reference with the lam_v bound as trained, A70: 0 bound hits, peak 0.6739 MPa (widened: 0.6739 MPa)
+      reference with the lam_v bound as trained, A95: 0 bound hits, peak 3.133 MPa (widened: 3.133 MPa)
+      time-step study (max |dP| / max |P|; n = load steps per leg, m = substeps):
+         A30 0.01 /s SDIRK2 m = 8: n 25 -> 8.7e-06, n 50 -> 3.1e-06, n 100 -> 9.6e-07, n 200 -> 4.9e-07, n 400 -> 4.9e-07
+         A30 0.01 /s SDIRK2 n = 100: m 1 -> 3.4e-05, m 2 -> 9.2e-06, m 4 -> 3.1e-06, m 8 -> 9.6e-07
+         A30 0.01 /s backward Euler, one substep: n 50 -> 1.9e-03, n 100 -> 1.3e-03, n 200 -> 1.0e-03, n 400 -> 9.8e-04
+         A70 0.01 /s SDIRK2 m = 8: n 25 -> 1.4e-05, n 50 -> 4.9e-06, n 100 -> 4.9e-06, n 200 -> 4.9e-06, n 400 -> 4.8e-06
+         A70 0.01 /s SDIRK2 n = 100: m 1 -> 3.5e-04, m 2 -> 8.1e-05, m 4 -> 2.0e-05, m 8 -> 4.9e-06
+         A70 0.01 /s backward Euler, one substep: n 50 -> 7.1e-03, n 100 -> 7.0e-03, n 200 -> 6.9e-03, n 400 -> 6.9e-03
+         A95 0.01 /s SDIRK2 m = 8: n 25 -> 4.5e-05, n 50 -> 1.4e-05, n 100 -> 3.7e-06, n 200 -> 9.3e-07, n 400 -> 2.6e-07
+         A95 0.01 /s SDIRK2 n = 100: m 1 -> 2.4e-04, m 2 -> 6.0e-05, m 4 -> 1.5e-05, m 8 -> 3.7e-06
+         A95 0.01 /s backward Euler, one substep: n 50 -> 3.3e-02, n 100 -> 1.9e-02, n 200 -> 1.1e-02, n 400 -> 5.7e-03
+   NODE springs, chosen setting: PASS (worst 1.42e-05)
+      A30 0.01 /s: max |dP| / max |P| = 7.72e-07 (unloading, 124 steps after the turn); peak 0.2353 MPa; 248 steps; Newton <= 2 (mean 1.82); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 1.4e-05; to lam 1.5
+      A70 0.01 /s: max |dP| / max |P| = 1.42e-05 (unloading, 31 steps after the turn); peak 0.6812 MPa; 246 steps; Newton <= 2 (mean 1.82); local residual <= 1e-15; homogeneity |F - mean F| <= 6e-15; lateral stretch error 3.1e-06; to lam 1.4
+      A95 0.01 /s: max |dP| / max |P| = 9.37e-06 (loading); peak 3.178 MPa; 242 steps; Newton <= 2 (mean 1.82); local residual <= 2e-16; homogeneity |F - mean F| <= 6e-15; lateral stretch error 2.9e-06; to lam 1.25
+      monitors: tau / cap_min <= 0.011; max |T| / P_SCALE <= 0.008; NODE I1e - 3 <= 0.0542
+      reference with the lam_v bound as trained, A30: 0 bound hits, peak 0.2353 MPa (widened: 0.2353 MPa)
+      reference with the lam_v bound as trained, A70: 0 bound hits, peak 0.6812 MPa (widened: 0.6812 MPa)
+      reference with the lam_v bound as trained, A95: 0 bound hits, peak 3.178 MPa (widened: 3.178 MPa)
+      time-step study (max |dP| / max |P|; n = load steps per leg, m = substeps):
+         A30 0.01 /s SDIRK2 m = 8: n 25 -> 7.5e-06, n 50 -> 2.6e-06, n 100 -> 7.7e-07, n 200 -> 5.5e-07, n 400 -> 5.4e-07
+         A30 0.01 /s SDIRK2 n = 100: m 1 -> 3.8e-05, m 2 -> 9.2e-06, m 4 -> 2.6e-06, m 8 -> 7.7e-07
+         A30 0.01 /s backward Euler, one substep: n 50 -> 1.6e-03, n 100 -> 1.2e-03, n 200 -> 1.1e-03, n 400 -> 1.1e-03
+         A70 0.01 /s SDIRK2 m = 8: n 25 -> 3.6e-05, n 50 -> 3.6e-05, n 100 -> 1.4e-05, n 200 -> 3.7e-06, n 400 -> 1.0e-06
+         A70 0.01 /s SDIRK2 n = 100: m 1 -> 8.8e-04, m 2 -> 2.3e-04, m 4 -> 5.7e-05, m 8 -> 1.4e-05
+         A70 0.01 /s backward Euler, one substep: n 50 -> 2.1e-02, n 100 -> 1.5e-02, n 200 -> 8.6e-03, n 400 -> 5.1e-03
+         A95 0.01 /s SDIRK2 m = 8: n 25 -> 8.2e-05, n 50 -> 3.8e-05, n 100 -> 9.4e-06, n 200 -> 2.4e-06, n 400 -> 6.4e-07
+         A95 0.01 /s SDIRK2 n = 100: m 1 -> 6.1e-04, m 2 -> 1.5e-04, m 4 -> 3.8e-05, m 8 -> 9.4e-06
+         A95 0.01 /s backward Euler, one substep: n 50 -> 5.5e-02, n 100 -> 3.1e-02, n 200 -> 1.8e-02, n 400 -> 9.9e-03
+
+== 2. Plane strain (u2 = 0 at every node, free thickness), compression load-unload to lam 0.6
+   AB springs, chosen setting: PASS (worst 2.65e-04)
+      A30 0.01 /s: max |dP| / max |P| = 1.74e-06 (unloading, 17 steps after the turn); peak 1.056 MPa; 246 steps; Newton <= 2 (mean 0.01); local residual <= 2e-16; homogeneity |F - mean F| <= 4e-12; lateral stretch error 0.0e+00
+      A30 0.001 /s: max |dP| / max |P| = 7.75e-07 (turning point); peak 0.9502 MPa; 268 steps; Newton <= 2 (mean 0.23); local residual <= 2e-15; homogeneity |F - mean F| <= 2e-12; lateral stretch error 0.0e+00
+      A70 0.01 /s: max |dP| / max |P| = 1.46e-05 (unloading, 20 steps after the turn); peak 4.208 MPa; 246 steps; Newton <= 2 (mean 0.01); local residual <= 2e-16; homogeneity |F - mean F| <= 5e-12; lateral stretch error 0.0e+00
+      A70 0.001 /s: max |dP| / max |P| = 7.98e-06 (unloading, 28 steps after the turn); peak 3.457 MPa; 268 steps; Newton <= 2 (mean 0.03); local residual <= 7e-16; homogeneity |F - mean F| <= 4e-12; lateral stretch error 0.0e+00
+      A95 0.01 /s: max |dP| / max |P| = 2.65e-04 (unloading, 31 steps after the turn); peak 23.12 MPa; 246 steps; Newton <= 2 (mean 0.02); local residual <= 2e-15; homogeneity |F - mean F| <= 1e-11; lateral stretch error 0.0e+00
+      A95 0.001 /s: max |dP| / max |P| = 1.16e-04 (unloading, 41 steps after the turn); peak 15.71 MPa; 268 steps; Newton <= 2 (mean 0.08); local residual <= 2e-15; homogeneity |F - mean F| <= 2e-11; lateral stretch error 0.0e+00
+      monitors: tau / cap_min <= 0.031; max |T| / P_SCALE <= 0.036; AB chain stretch x_C <= 0.999782 (clamp 0.9999)
+   NODE springs, chosen setting: PASS (worst 1.15e-04)
+      A30 0.01 /s: max |dP| / max |P| = 2.05e-06 (unloading, 19 steps after the turn); peak 1.057 MPa; 246 steps; Newton <= 2 (mean 0.01); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-11; lateral stretch error 0.0e+00
+      A30 0.001 /s: max |dP| / max |P| = 6.77e-07 (turning point); peak 0.9504 MPa; 268 steps; Newton <= 2 (mean 0.25); local residual <= 1e-15; homogeneity |F - mean F| <= 2e-12; lateral stretch error 0.0e+00
+      A70 0.01 /s: max |dP| / max |P| = 3.13e-05 (unloading, 27 steps after the turn); peak 4.242 MPa; 246 steps; Newton <= 2 (mean 0.02); local residual <= 3e-15; homogeneity |F - mean F| <= 4e-12; lateral stretch error 0.0e+00
+      A70 0.001 /s: max |dP| / max |P| = 1.15e-04 (unloading, 37 steps after the turn); peak 3.476 MPa; 268 steps; Newton <= 2 (mean 0.15); local residual <= 4e-15; homogeneity |F - mean F| <= 4e-13; lateral stretch error 0.0e+00
+      A95 0.01 /s: max |dP| / max |P| = 5.53e-05 (unloading, 31 steps after the turn); peak 24 MPa; 246 steps; Newton <= 2 (mean 0.02); local residual <= 2e-15; homogeneity |F - mean F| <= 1e-11; lateral stretch error 0.0e+00
+      A95 0.001 /s: max |dP| / max |P| = 7.30e-05 (unloading, 41 steps after the turn); peak 15.91 MPa; 268 steps; Newton <= 2 (mean 0.03); local residual <= 1e-15; homogeneity |F - mean F| <= 2e-12; lateral stretch error 0.0e+00
+      monitors: tau / cap_min <= 0.031; max |T| / P_SCALE <= 0.036; NODE I1e - 3 <= 0.223
+
+== 3. Uniaxial compression (lateral edges free), load-unload to lam 0.5
+   AB springs, chosen setting: PASS (worst 1.23e-04)
+      A30 0.01 /s: max |dP| / max |P| = 2.36e-06 (unloading, 18 steps after the turn); peak 0.9683 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 8.7e-05
+      A30 0.001 /s: max |dP| / max |P| = 1.74e-06 (turning point); peak 0.8457 MPa; 270 steps; Newton <= 2 (mean 1.76); local residual <= 2e-15; homogeneity |F - mean F| <= 2e-15; lateral stretch error 2.0e-05
+      A70 0.01 /s: max |dP| / max |P| = 1.49e-05 (unloading, 20 steps after the turn); peak 4.11 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 2e-16; homogeneity |F - mean F| <= 2e-15; lateral stretch error 2.2e-04
+      A70 0.001 /s: max |dP| / max |P| = 1.05e-05 (unloading, 28 steps after the turn); peak 3.271 MPa; 270 steps; Newton <= 2 (mean 1.77); local residual <= 8e-16; homogeneity |F - mean F| <= 2e-15; lateral stretch error 1.8e-04
+      A95 0.01 /s: max |dP| / max |P| = 3.70e-05 (unloading, 30 steps after the turn); peak 22.77 MPa; 248 steps; Newton <= 2 (mean 1.83); local residual <= 4e-15; homogeneity |F - mean F| <= 1e-14; lateral stretch error 5.1e-05
+      A95 0.001 /s: max |dP| / max |P| = 1.23e-04 (unloading, 40 steps after the turn); peak 15.38 MPa; 270 steps; Newton <= 2 (mean 1.77); local residual <= 2e-15; homogeneity |F - mean F| <= 8e-15; lateral stretch error 5.4e-05
+      monitors: tau / cap_min <= 0.039; max |T| / P_SCALE <= 0.039; AB chain stretch x_C <= 0.999794 (clamp 0.9999)
+      time-step study (max |dP| / max |P|; n = load steps per leg, m = substeps):
+         A95 0.01 /s SDIRK2 m = 8: n 25 -> 5.7e-04, n 50 -> 5.7e-04, n 100 -> 3.7e-05, n 200 -> 2.4e-05, n 400 -> 3.3e-05
+         A95 0.01 /s SDIRK2 n = 100: m 1 -> 1.7e-02, m 2 -> 5.8e-03, m 4 -> 8.0e-04, m 8 -> 3.7e-05
+         A95 0.01 /s backward Euler, one substep: n 50 -> 4.1e-02, n 100 -> 4.3e-02, n 200 -> 2.7e-02, n 400 -> 1.7e-02
+   NODE springs, chosen setting: PASS (worst 6.16e-04)
+      A30 0.01 /s: max |dP| / max |P| = 2.61e-06 (unloading, 20 steps after the turn); peak 0.9689 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 8.4e-05
+      A30 0.001 /s: max |dP| / max |P| = 1.51e-06 (turning point); peak 0.8457 MPa; 270 steps; Newton <= 2 (mean 1.76); local residual <= 1e-15; homogeneity |F - mean F| <= 1e-15; lateral stretch error 2.1e-05
+      A70 0.01 /s: max |dP| / max |P| = 9.91e-05 (unloading, 27 steps after the turn); peak 4.147 MPa; 248 steps; Newton <= 2 (mean 1.83); local residual <= 5e-15; homogeneity |F - mean F| <= 1e-14; lateral stretch error 4.4e-05
+      A70 0.001 /s: max |dP| / max |P| = 1.60e-04 (unloading, 37 steps after the turn); peak 3.293 MPa; 270 steps; Newton <= 2 (mean 1.77); local residual <= 4e-15; homogeneity |F - mean F| <= 1e-14; lateral stretch error 3.3e-05
+      A95 0.01 /s: max |dP| / max |P| = 6.16e-04 (unloading, 30 steps after the turn); peak 22.98 MPa; 248 steps; Newton <= 2 (mean 1.83); local residual <= 3e-15; homogeneity |F - mean F| <= 1e-14; lateral stretch error 5.4e-05
+      A95 0.001 /s: max |dP| / max |P| = 3.79e-04 (unloading, 40 steps after the turn); peak 15.61 MPa; 270 steps; Newton <= 2 (mean 1.77); local residual <= 2e-15; homogeneity |F - mean F| <= 4e-15; lateral stretch error 5.2e-05
+      monitors: tau / cap_min <= 0.039; max |T| / P_SCALE <= 0.039; NODE I1e - 3 <= 0.217
+      time-step study (max |dP| / max |P|; n = load steps per leg, m = substeps):
+         A95 0.01 /s SDIRK2 m = 8: n 25 -> 2.4e-05, n 50 -> 2.3e-05, n 100 -> 6.2e-04, n 200 -> 1.4e-04, n 400 -> 3.1e-05
+         A95 0.01 /s SDIRK2 n = 100: m 1 -> 1.1e-02, m 2 -> 1.7e-04, m 4 -> 2.3e-03, m 8 -> 6.2e-04
+         A95 0.01 /s backward Euler, one substep: n 50 -> 2.0e-02, n 100 -> 3.7e-02, n 200 -> 2.4e-02, n 400 -> 1.5e-02
+
+== 4. Consistent tangent and consistency of the JAX material point
+   AB: 2 x 2 functions against scipy (400 matrices, 100 within 1e-3..1e-14 of a double eigenvalue): exp 2.2e-13, log 6.6e-14, tanh 7.3e-16 (relative)
+      derivatives at an exactly double eigenvalue, AD against central differences: exp 3.3e-11 (second derivatives finite: True), log 6.0e-11 (second derivatives finite: True), tanh 6.8e-10 (second derivatives finite: True)
+      A30 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 0.0e+00, phi_B 8.9e-16, alpha_C 0.0e+00, phi_C 2.2e-15, point_dt0_vs_ls_models 9.1e-14
+      A70 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 0.0e+00, phi_B 2.4e-15, alpha_C 0.0e+00, phi_C 2.1e-15, point_dt0_vs_ls_models 5.3e-13
+      A95 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 0.0e+00, phi_B 1.9e-15, alpha_C 0.0e+00, phi_C 3.6e-15, point_dt0_vs_ls_models 4.5e-13
+      material point dP2/dF2 (jacfwd through the whole load step: 8 substeps x 2 stages) against central differences (h = 1e-5, 1e-6, 1e-7, and the Richardson value (10 FD(1e-6) - FD(1e-5)) / 9; the best), 3 materials x 8 states, the internal state of each obtained by driving the material point from rest along the named path: worst 4.1e-07; objectivity (P2(Q F) = Q P2(F), Q a rotation by 0.7 rad) worst 1.4e-12; PASS
+      (At rest the flow term phi(tau) s carries a |s| s part, phi depending on the norm tau: differentiable, but central differences converge only linearly in h there, as the rest rows show; the Richardson value removes that first-order term.)
+         A30 rest (all eigenvalues equal), dt 0.5 s: FD 2.1e-10 (h: 1e-05 9.0e-06, 1e-06 9.0e-07, 1e-07 8.5e-08; Richardson 2.1e-10), local residual 4e-19
+         A30 rest, dt 0 (elastic): FD 1.4e-10 (h: 1e-05 5.2e-10, 1e-06 1.4e-10, 1e-07 3.4e-09; Richardson 2.2e-10), local residual 0e+00
+         A30 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 4.2e-10 (h: 1e-05 4.2e-10, 1e-06 4.4e-10, 1e-07 1.4e-08; Richardson 5.3e-10), local residual 1e-16
+         A30 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 3.1e-10 (h: 1e-05 3.1e-10, 1e-06 6.7e-10, 1e-07 6.1e-09; Richardson 7.6e-10), local residual 1e-16
+         A30 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 3.9e-10 (h: 1e-05 3.1e-09, 1e-06 3.9e-10, 1e-07 5.4e-09; Richardson 4.4e-10), local residual 3e-16
+         A30 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 3.0e-10 (h: 1e-05 9.9e-10, 1e-06 3.0e-10, 1e-07 3.0e-09; Richardson 4.5e-10), local residual 3e-16
+         A30 general: stretch, shear and rotation together (non-coaxial): FD 8.9e-10 (h: 1e-05 3.3e-09, 1e-06 8.9e-10, 1e-07 1.3e-08; Richardson 1.1e-09), local residual 2e-16
+         A30 general: then the shear reversed (non-proportional): FD 4.1e-10 (h: 1e-05 5.7e-09, 1e-06 4.1e-10, 1e-07 7.6e-09; Richardson 5.4e-10), local residual 1e-16
+         A70 rest (all eigenvalues equal), dt 0.5 s: FD 4.1e-07 (h: 1e-05 1.5e-03, 1e-06 1.5e-04, 1e-07 1.5e-05; Richardson 4.1e-07), local residual 5e-21
+         A70 rest, dt 0 (elastic): FD 9.2e-11 (h: 1e-05 2.4e-08, 1e-06 9.2e-11, 1e-07 3.4e-09; Richardson 2.6e-09), local residual 0e+00
+         A70 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 1.1e-09 (h: 1e-05 1.2e-07, 1e-06 1.1e-09, 1e-07 1.7e-09; Richardson 1.2e-08), local residual 7e-17
+         A70 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 1.5e-09 (h: 1e-05 8.9e-08, 1e-06 1.5e-09, 1e-07 1.4e-08; Richardson 8.5e-09), local residual 6e-17
+         A70 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 3.3e-09 (h: 1e-05 2.9e-07, 1e-06 3.4e-09, 1e-07 3.3e-09; Richardson 2.9e-08), local residual 1e-16
+         A70 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 6.9e-10 (h: 1e-05 5.5e-08, 1e-06 6.9e-10, 1e-07 5.7e-09; Richardson 5.4e-09), local residual 3e-16
+         A70 general: stretch, shear and rotation together (non-coaxial): FD 2.1e-09 (h: 1e-05 2.3e-07, 1e-06 2.1e-09, 1e-07 1.0e-08; Richardson 2.3e-08), local residual 8e-17
+         A70 general: then the shear reversed (non-proportional): FD 4.9e-09 (h: 1e-05 5.3e-07, 1e-06 4.9e-09, 1e-07 9.1e-09; Richardson 5.3e-08), local residual 1e-16
+         A95 rest (all eigenvalues equal), dt 0.5 s: FD 7.4e-09 (h: 1e-05 1.2e-06, 1e-06 1.3e-07, 1e-07 1.4e-08; Richardson 7.4e-09), local residual 6e-35
+         A95 rest, dt 0 (elastic): FD 6.2e-10 (h: 1e-05 7.6e-08, 1e-06 6.2e-10, 1e-07 3.1e-09; Richardson 7.7e-09), local residual 0e+00
+         A95 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 1.7e-09 (h: 1e-05 1.3e-07, 1e-06 1.7e-09, 1e-07 2.3e-08; Richardson 1.6e-08), local residual 2e-16
+         A95 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 2.5e-09 (h: 1e-05 1.1e-07, 1e-06 2.5e-09, 1e-07 1.9e-08; Richardson 1.5e-08), local residual 3e-16
+         A95 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 7.1e-10 (h: 1e-05 7.0e-08, 1e-06 7.1e-10, 1e-07 1.3e-08; Richardson 7.6e-09), local residual 3e-16
+         A95 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 1.1e-08 (h: 1e-05 2.6e-08, 1e-06 1.1e-08, 1e-07 5.8e-08; Richardson 1.2e-08), local residual 7e-15
+         A95 general: stretch, shear and rotation together (non-coaxial): FD 1.1e-09 (h: 1e-05 3.8e-08, 1e-06 1.1e-09, 1e-07 2.1e-08; Richardson 4.2e-09), local residual 3e-16
+         A95 general: then the shear reversed (non-proportional): FD 1.6e-09 (h: 1e-05 6.4e-08, 1e-06 1.6e-09, 1e-07 9.8e-09; Richardson 6.1e-09), local residual 2e-18
+      element tangent K_e against central differences of f_e (h = 1e-6; distorted 3 x 2 patch, A30/A70/A95 mixed, on the 11th step of a non-homogeneous history: left edge clamped, right edge pulled and sheared): worst 1.7e-09 (local residual 3e-16)
+      global Newton, uniaxial step 1 -> 1.05 in 5 s from rest (A70, distorted patch), residual per iteration [N/mm] down to the round-off floor: 5.1e-01, 2.6e-02, 2.6e-04, 3.2e-08, 1.4e-14 (quadratic)
+   NODE: 2 x 2 functions against scipy (400 matrices, 100 within 1e-3..1e-14 of a double eigenvalue): exp 2.2e-13, log 6.6e-14, tanh 7.3e-16 (relative)
+      derivatives at an exactly double eigenvalue, AD against central differences: exp 3.3e-11 (second derivatives finite: True), log 6.0e-11 (second derivatives finite: True), tanh 6.8e-10 (second derivatives finite: True)
+      A30 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 1.1e-16, phi_B 1.8e-15, alpha_C 6.7e-16, phi_C 1.4e-15, point_dt0_vs_ls_models 1.1e-12
+      A70 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 2.2e-16, phi_B 1.3e-15, alpha_C 7.8e-16, phi_C 1.8e-15, point_dt0_vs_ls_models 1.4e-12
+      A95 JAX ports against ls_models / ls_node (max relative difference): alpha_A 0.0e+00, alpha_B 2.2e-16, phi_B 1.8e-15, alpha_C 2.1e-15, phi_C 2.7e-15, point_dt0_vs_ls_models 6.1e-13
+      material point dP2/dF2 (jacfwd through the whole load step: 8 substeps x 2 stages) against central differences (h = 1e-5, 1e-6, 1e-7, and the Richardson value (10 FD(1e-6) - FD(1e-5)) / 9; the best), 3 materials x 8 states, the internal state of each obtained by driving the material point from rest along the named path: worst 2.3e-08; objectivity (P2(Q F) = Q P2(F), Q a rotation by 0.7 rad) worst 4.0e-13; PASS
+      (At rest the flow term phi(tau) s carries a |s| s part, phi depending on the norm tau: differentiable, but central differences converge only linearly in h there, as the rest rows show; the Richardson value removes that first-order term.)
+         A30 rest (all eigenvalues equal), dt 0.5 s: FD 2.4e-10 (h: 1e-05 7.4e-06, 1e-06 7.4e-07, 1e-07 6.3e-08; Richardson 2.4e-10), local residual 1e-19
+         A30 rest, dt 0 (elastic): FD 1.7e-09 (h: 1e-05 1.9e-07, 1e-06 1.7e-09, 1e-07 3.3e-09; Richardson 1.9e-08), local residual 0e+00
+         A30 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 2.6e-10 (h: 1e-05 2.6e-10, 1e-06 4.6e-10, 1e-07 6.8e-09; Richardson 5.4e-10), local residual 1e-16
+         A30 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 3.0e-10 (h: 1e-05 3.0e-10, 1e-06 9.2e-10, 1e-07 8.6e-09; Richardson 1.0e-09), local residual 5e-17
+         A30 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 5.6e-10 (h: 1e-05 2.7e-09, 1e-06 6.1e-10, 1e-07 2.7e-09; Richardson 5.6e-10), local residual 2e-16
+         A30 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 7.0e-10 (h: 1e-05 7.4e-10, 1e-06 7.0e-10, 1e-07 1.1e-08; Richardson 7.0e-10), local residual 6e-16
+         A30 general: stretch, shear and rotation together (non-coaxial): FD 1.4e-09 (h: 1e-05 3.0e-09, 1e-06 1.4e-09, 1e-07 7.9e-09; Richardson 1.6e-09), local residual 1e-16
+         A30 general: then the shear reversed (non-proportional): FD 5.6e-10 (h: 1e-05 4.8e-09, 1e-06 5.6e-10, 1e-07 5.2e-09; Richardson 1.2e-09), local residual 2e-16
+         A70 rest (all eigenvalues equal), dt 0.5 s: FD 2.3e-08 (h: 1e-05 1.8e-06, 1e-06 2.4e-07, 1e-07 2.3e-08; Richardson 6.9e-08), local residual 1e-33
+         A70 rest, dt 0 (elastic): FD 1.8e-09 (h: 1e-05 8.4e-07, 1e-06 8.3e-09, 1e-07 1.8e-09; Richardson 8.4e-08), local residual 0e+00
+         A70 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 9.2e-09 (h: 1e-05 7.3e-08, 1e-06 9.2e-09, 1e-07 3.3e-08; Richardson 1.8e-08), local residual 5e-16
+         A70 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 3.3e-09 (h: 1e-05 4.2e-08, 1e-06 3.7e-09, 1e-07 1.2e-07; Richardson 3.3e-09), local residual 5e-16
+         A70 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 3.5e-09 (h: 1e-05 1.5e-07, 1e-06 3.5e-09, 1e-07 2.7e-08; Richardson 1.5e-08), local residual 9e-16
+         A70 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 5.0e-09 (h: 1e-05 2.3e-08, 1e-06 6.8e-09, 1e-07 2.1e-07; Richardson 5.0e-09), local residual 7e-15
+         A70 general: stretch, shear and rotation together (non-coaxial): FD 2.9e-09 (h: 1e-05 9.5e-08, 1e-06 2.9e-09, 1e-07 3.7e-08; Richardson 8.7e-09), local residual 1e-15
+         A70 general: then the shear reversed (non-proportional): FD 2.7e-09 (h: 1e-05 2.6e-07, 1e-06 2.7e-09, 1e-07 2.5e-08; Richardson 2.6e-08), local residual 4e-16
+         A95 rest (all eigenvalues equal), dt 0.5 s: FD 3.7e-09 (h: 1e-05 3.1e-07, 1e-06 4.1e-08, 1e-07 3.7e-09; Richardson 1.1e-08), local residual 1e-36
+         A95 rest, dt 0 (elastic): FD 1.0e-09 (h: 1e-05 1.1e-07, 1e-06 1.0e-09, 1e-07 2.8e-09; Richardson 1.1e-08), local residual 0e+00
+         A95 in-plane equibiaxial 1 -> 1.10 (equal in-plane eigenvalues everywhere): FD 4.0e-09 (h: 1e-05 4.6e-08, 1e-06 4.0e-09, 1e-07 2.0e-08; Richardson 8.1e-09), local residual 3e-16
+         A95 in-plane equibiaxial compression 1 -> 0.9, rotated 30 deg (uniaxial tension through the thickness): FD 4.0e-09 (h: 1e-05 1.7e-07, 1e-06 4.0e-09, 1e-07 3.7e-08; Richardson 1.8e-08), local residual 2e-16
+         A95 uniaxial 1 -> 1.20 at 0.01 /s (lam2 = lam3): FD 8.9e-10 (h: 1e-05 8.8e-08, 1e-06 8.9e-10, 1e-07 2.4e-08; Richardson 9.1e-09), local residual 5e-16
+         A95 uniaxial compression 1 -> 0.6 at 0.01 /s: FD 1.1e-09 (h: 1e-05 2.7e-08, 1e-06 1.1e-09, 1e-07 2.8e-08; Richardson 1.8e-09), local residual 5e-15
+         A95 general: stretch, shear and rotation together (non-coaxial): FD 2.1e-09 (h: 1e-05 3.8e-08, 1e-06 2.1e-09, 1e-07 3.5e-08; Richardson 6.5e-09), local residual 2e-16
+         A95 general: then the shear reversed (non-proportional): FD 2.1e-09 (h: 1e-05 1.6e-07, 1e-06 2.1e-09, 1e-07 1.5e-08; Richardson 1.6e-08), local residual 7e-17
+      element tangent K_e against central differences of f_e (h = 1e-6; distorted 3 x 2 patch, A30/A70/A95 mixed, on the 11th step of a non-homogeneous history: left edge clamped, right edge pulled and sheared): worst 1.1e-08 (local residual 5e-15)
+      global Newton, uniaxial step 1 -> 1.05 in 5 s from rest (A70, distorted patch), residual per iteration [N/mm] down to the round-off floor: 4.6e-01, 2.1e-02, 2.7e-04, 3.5e-08, 5.4e-14 (quadratic)
+
+== 5. Two elements in series (A30 | A95, unit length each), plane strain (u2 = 0 everywhere: each element exactly homogeneous), total stretch 1 -> 1.2 -> 1 at 0.01 /s
+   AB: PASS; peak P11 0.2486 MPa; lam_A30 up to 1.3962, lam_A95 up to 1.00378
+      equal force: |R_left + R_right| / peak 9.6e-11; the two elements' own P11 differ by 9.6e-11 of the peak, and from the reaction by 9.6e-11
+      each element on its own FE stretch history through the reference: A30 1.5e-06, A95 2.4e-08 of the peak
+      against the independent series solution (Radau per bar, equal force found by brentq at every sample): split max |dlam_A30| 4.9e-09 (1.2e-08 of max |lam_A30 - 1|), force 1.4e-06 of the peak
+   NODE: PASS; peak P11 0.2421 MPa; lam_A30 up to 1.3926, lam_A95 up to 1.00742
+      equal force: |R_left + R_right| / peak 8.4e-11; the two elements' own P11 differ by 8.4e-11 of the peak, and from the reaction by 8.4e-11
+      each element on its own FE stretch history through the reference: A30 1.8e-06, A95 1.3e-08 of the peak
+      against the independent series solution (Radau per bar, equal force found by brentq at every sample): split max |dlam_A30| 9.9e-09 (2.5e-08 of max |lam_A30 - 1|), force 1.6e-06 of the peak
+
+== 7. A60 Black, held out of training (every branch at P = 86.8, like any composition), through the FE material update in the crown's table (A30 + A60): uniaxial compression load-unload to lam 0.5 at 0.01 /s, as (3)
+   AB springs: PASS; branch A of A60 at P = 86.8: mu_A 0.247877 MPa, N_A 2.650781
+      A60 0.01 /s: max |dP| / max |P| = 8.49e-06 (unloading, 16 steps after the turn); peak 1.972 MPa; 248 steps; Newton <= 2 (mean 1.83); local residual <= 6e-16; homogeneity |F - mean F| <= 2e-15; lateral stretch error 2.0e-04
+      A30 0.01 /s: max |dP| / max |P| = 2.36e-06 (unloading, 18 steps after the turn); peak 0.9683 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 8.7e-05
+      A30 in this table against A30 alone: max |dP| / max |P| = 0.0e+00
+   NODE springs: PASS; branch A of A60 at P = 86.8: mu_A 0.247877 MPa, N_A 2.650781
+      A60 0.01 /s: max |dP| / max |P| = 7.97e-05 (unloading, 24 steps after the turn); peak 1.968 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 9e-15; homogeneity |F - mean F| <= 4e-14; lateral stretch error 6.1e-05
+      A30 0.01 /s: max |dP| / max |P| = 2.61e-06 (unloading, 20 steps after the turn); peak 0.9689 MPa; 248 steps; Newton <= 2 (mean 1.84); local residual <= 2e-16; homogeneity |F - mean F| <= 1e-15; lateral stretch error 8.4e-05
+      A30 in this table against A30 alone: max |dP| / max |P| = 0.0e+00
+
+== 8. Time integrator at one Gauss point: backward Euler against SDIRK2, one substep per step of uniform size h, along the coin's program in
+   uniaxial compression at 0.01 /s (load-unload to lam 0.85, 60 s at rest, load-unload to lam 0.7, 60 s at rest); error = max |dP11| / max |P11|
+   at the samples of the largest h against the reference; global Newton with each scheme (informative, not in the verdict)
+   AB springs: observed order over the 4 smallest h: backward Euler A30 1.00, A60 1.00; SDIRK2 A30 1.92, A60 1.84
+      A30 backward Euler: h 0.5 s -> 4.9e-03, h 0.25 s -> 2.5e-03, h 0.125 s -> 1.3e-03, h 0.0625 s -> 6.3e-04, h 0.03125 s -> 3.2e-04, h 0.015625 s -> 1.6e-04, h 0.0078125 s -> 8.0e-05; local residual <= 5e-15; 22 s
+      A30 SDIRK2: h 0.5 s -> 1.2e-02, h 0.25 s -> 3.2e-03, h 0.125 s -> 9.1e-05, h 0.0625 s -> 4.8e-06, h 0.03125 s -> 1.3e-06, h 0.015625 s -> 3.5e-07, h 0.0078125 s -> 8.9e-08; local residual <= 1e-15; 28 s
+      A60 backward Euler: h 0.5 s -> 2.6e-03, h 0.25 s -> 1.3e-03, h 0.125 s -> 6.7e-04, h 0.0625 s -> 3.4e-04, h 0.03125 s -> 1.7e-04, h 0.015625 s -> 8.4e-05, h 0.0078125 s -> 4.2e-05; local residual <= 1e-14; 21 s
+      A60 SDIRK2: h 0.5 s -> 8.6e-03, h 0.25 s -> 2.1e-03, h 0.125 s -> 1.8e-04, h 0.0625 s -> 1.2e-05, h 0.03125 s -> 3.6e-06, h 0.015625 s -> 9.9e-07, h 0.0078125 s -> 2.6e-07; local residual <= 4e-15; 26 s
+      global Newton, backward Euler (1 substep(s)), patch (A30) step lam 0.950 -> 0.945 in 0.5 s, residual per iteration [N/mm]: 4.0e-02, 2.2e-04, 6.4e-09, 2.6e-15, 1.8e-15, 2.2e-15, 1.6e-15, 2.2e-15, 1.3e-15, 1.9e-15, 2.0e-15, 4.4e-15, 3.3e-15
+      global Newton, SDIRK2 (8 substep(s)), patch (A30) step lam 0.950 -> 0.945 in 0.5 s, residual per iteration [N/mm]: 4.1e-02, 2.5e-04, 9.6e-09, 2.1e-15, 1.9e-15, 1.4e-15, 1.2e-15, 2.0e-15, 2.5e-15, 2.7e-15, 5.3e-15, 3.4e-15, 1.8e-15
+   NODE springs: observed order over the 4 smallest h: backward Euler A30 1.00, A60 0.93; SDIRK2 A30 1.94, A60 1.90
+      A30 backward Euler: h 0.5 s -> 7.3e-03, h 0.25 s -> 2.7e-03, h 0.125 s -> 1.4e-03, h 0.0625 s -> 6.9e-04, h 0.03125 s -> 3.5e-04, h 0.015625 s -> 1.7e-04, h 0.0078125 s -> 8.7e-05; local residual <= 3e-15; 30 s
+      A30 SDIRK2: h 0.5 s -> 1.5e-02, h 0.25 s -> 3.5e-03, h 0.125 s -> 4.4e-05, h 0.0625 s -> 4.0e-06, h 0.03125 s -> 1.1e-06, h 0.015625 s -> 2.7e-07, h 0.0078125 s -> 7.0e-08; local residual <= 2e-15; 43 s
+      A60 backward Euler: h 0.5 s -> 2.0e-02, h 0.25 s -> 1.4e-02, h 0.125 s -> 9.0e-03, h 0.0625 s -> 5.2e-03, h 0.03125 s -> 2.8e-03, h 0.015625 s -> 1.5e-03, h 0.0078125 s -> 7.5e-04; local residual <= 1e-13; 29 s
+      A60 SDIRK2: h 0.5 s -> 3.7e-03, h 0.25 s -> 6.3e-04, h 0.125 s -> 3.7e-04, h 0.0625 s -> 1.2e-04, h 0.03125 s -> 3.5e-05, h 0.015625 s -> 9.2e-06, h 0.0078125 s -> 2.4e-06; local residual <= 4e-14; 42 s
+      global Newton, backward Euler (1 substep(s)), patch (A30) step lam 0.950 -> 0.945 in 0.5 s, residual per iteration [N/mm]: 3.9e-02, 2.6e-04, 1.1e-08, 1.9e-15, 1.5e-15, 1.1e-15, 7.3e-16, 9.2e-16, 1.6e-15, 1.4e-15, 1.5e-15, 1.5e-15, 2.2e-15
+      global Newton, SDIRK2 (8 substep(s)), patch (A30) step lam 0.950 -> 0.945 in 0.5 s, residual per iteration [N/mm]: 4.1e-02, 2.9e-04, 1.5e-08, 1.3e-15, 1.3e-15, 2.8e-15, 5.0e-15, 3.3e-15, 1.9e-15, 4.2e-15, 3.2e-15, 3.0e-15, 3.3e-15
+
+== 6. Cost on a 2000-element mesh (50 x 40 Q1, 8000 Gauss points, A30 plate with an A95 disk), one uniaxial step
+   AB, SDIRK2 m = 4: element forces + tangents 0.25 s, assembly 0.002 s, sparse solve 0.012 s (4049 free dofs) -> 0.27 s per Newton iteration; first call (compilation) 5 s; the step took 5 iterations (1.6 s)
+   AB, SDIRK2 m = 8: element forces + tangents 0.50 s, assembly 0.002 s, sparse solve 0.012 s (4049 free dofs) -> 0.51 s per Newton iteration; first call (compilation) 5 s; the step took 5 iterations (3.0 s)
+   NODE, SDIRK2 m = 4: element forces + tangents 3.51 s, assembly 0.002 s, sparse solve 0.012 s (4049 free dofs) -> 3.52 s per Newton iteration; first call (compilation) 8 s; the step took 5 iterations (21.4 s)
+   NODE, SDIRK2 m = 8: element forces + tangents 7.11 s, assembly 0.002 s, sparse solve 0.012 s (4049 free dofs) -> 7.12 s per Newton iteration; first call (compilation) 12 s; the step took 5 iterations (42.5 s)
+
+== Summary
+   (1) uniaxial tension: AB PASS, NODE PASS
+   (2) plane strain: AB PASS, NODE PASS
+   (3) uniaxial compression: AB PASS, NODE PASS
+   (4) tangent: AB PASS, NODE PASS
+   (5) series patch: AB PASS, NODE PASS
+   (7) A60 Black: AB PASS, NODE PASS
+   every part written by the current code: yes
+   (1)-(5) and (7) pass for both spring types: YES

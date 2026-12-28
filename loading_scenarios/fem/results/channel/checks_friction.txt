@@ -1,0 +1,8 @@
+Wall friction checks, fem_friction_checks.py; written 2026-12-27 13:11
+patch 3 x 2 distorted Q1 (area 6.0000 mm^2), thickness 10.5 mm, tau_s 3.8 kPa, u_e 0.01 mm
+(1) friction tangent vs central differences, sticking: max |K - K_fd| / max |K| = 4.6e-12 (24 sticking, 0 sliding Gauss points)
+(1) friction tangent vs central differences, sliding: max |K - K_fd| / max |K| = 7.0e-11 (0 sticking, 24 sliding Gauss points)
+(1) friction tangent vs central differences, mixed: max |K - K_fd| / max |K| = 2.5e-11 (10 sticking, 14 sliding Gauss points)
+(2) random history (400 steps of about 0.4 u_e, 3561 sliding Gauss-point steps of 9600): max |tau_w| / tau_s = 1.000000000000001
+(4) the same history: smallest dissipated energy of a step -2.78e-21 mJ (total 1.145e-02 mJ)
+(3) rigid translation by 1 mm: total friction force (2.736000e-02, -3.648000e-02) N; 2 tau_s A along d (2.736000e-02, -3.648000e-02) N; relative error 0.0e+00

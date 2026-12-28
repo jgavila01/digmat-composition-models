@@ -1,0 +1,55 @@
+{
+  "complete": true,
+  "experiment_version": "gradient_dynamics_lr_sweep",
+  "root": "visco/nn_flow/saved/gradient_dynamics_lr_sweep",
+  "learning_rates": [
+    2e-05,
+    0.0002,
+    0.002
+  ],
+  "approach_specs": {
+    "full_batch_nrmse2": {
+      "update_mode": "full_batch",
+      "loss_name": "nrmse2"
+    },
+    "curve_sequential_nrmse2": {
+      "update_mode": "curve_sequential",
+      "loss_name": "nrmse2"
+    },
+    "curve_sequential_regularized": {
+      "update_mode": "curve_sequential",
+      "loss_name": "smooth_alpha"
+    }
+  },
+  "loss_specs": {
+    "nrmse2": {
+      "alpha_smooth": 0.0,
+      "beta_alpha": 0.0,
+      "description": "NRMSE^2 only"
+    },
+    "smooth_alpha": {
+      "alpha_smooth": 0.0002,
+      "beta_alpha": 1e-05,
+      "description": "NRMSE^2 + 2e-4*smoothness + 1e-5*alpha_regularization"
+    }
+  },
+  "n_runs": 9,
+  "n_epochs": 1000,
+  "comparison_checkpoint_epoch": 200,
+  "best_metric": "mean_nrmse",
+  "critical_verification_passed": true,
+  "critical_verification_failures": [],
+  "dataset_sha256": "f362f4eb30fca112a15a69446ed2d2e6ed4907a3eb42dabed842d01cd3e642bf",
+  "emb_eq_sha256": "6681657c8d4b3518e9ddb3f7893fc13a9aa8e3d497e52e7e891860a3afec740f",
+  "initial_params_sha256": "f37c486657cdaf2c360bb25696049f695eb5315aaa998696fb2f874aa2c2db7f",
+  "parameter_count": 12301,
+  "model_configuration": {
+    "ALPHA_MODE_B_ACTIVE": "NODE",
+    "ALPHA_MODE_C_ACTIVE": "NODE",
+    "USE_C_ACTIVE": true,
+    "USE_TAIL_B": false,
+    "USE_TAIL_C": false,
+    "P_SCALE": 225.0,
+    "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+  }
+}

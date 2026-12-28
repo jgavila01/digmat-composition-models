@@ -1,0 +1,42 @@
+{
+    "experiment": "AB_branch_weighted_barrier_from_scratch",
+    "fixed_folder": "visco/nn_flow/AB_branch_barrier",
+    "cases": [
+        {
+            "case": "Barrier-B only",
+            "w_B": 1.0,
+            "w_C": 0.0,
+            "barrier_fraction": 0.25,
+            "total_epochs": 3500
+        },
+        {
+            "case": "Barrier-C only",
+            "w_B": 0.0,
+            "w_C": 1.0,
+            "barrier_fraction": 0.25,
+            "total_epochs": 3500
+        },
+        {
+            "case": "Barrier-B+C",
+            "w_B": 1.0,
+            "w_C": 1.0,
+            "barrier_fraction": 0.25,
+            "total_epochs": 3500
+        }
+    ],
+    "selected_cases": [
+        "Barrier-B only"
+    ],
+    "total_epochs": 3500,
+    "barrier_fraction": 0.25,
+    "init_seed": 2026,
+    "shuffle_seed": 20260706,
+    "no_historical_AB_checkpoint_loaded": true,
+    "forbidden_checkpoint_name": "BB3_3branch_AB_legacyseq_Aseries__PonlyMasked6D.pkl",
+    "output_root": "visco/nn_flow",
+    "N_MIN_AB_B": 1.00001,
+    "N_MIN_AB_C": 1.00001,
+    "clock": "physical time, t = sum|d lambda| / rate (UC_visco_ALL_AgVe_MULTI_physical_time.npz)",
+    "bc_integrator": "bc_integrator 2026-11-02 sdirk2",
+    "bc_settings": "sdirk2 atol_x=1e-05 atol_P=0.001 n_max=256 newton_max=60 newton_tol=1e-13 ad=adjoint"
+}

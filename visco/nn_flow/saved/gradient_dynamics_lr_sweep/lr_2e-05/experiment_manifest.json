@@ -1,0 +1,165 @@
+{
+  "experiment_version": "gradient_dynamics_lr_sweep",
+  "root": "visco/nn_flow/saved/gradient_dynamics_lr_sweep",
+  "start_mode": "fresh",
+  "start_description": "fresh common initialization",
+  "learning_rates": [
+    2e-05,
+    0.0002,
+    0.002
+  ],
+  "approach_specs": {
+    "full_batch_nrmse2": {
+      "update_mode": "full_batch",
+      "loss_name": "nrmse2"
+    },
+    "curve_sequential_nrmse2": {
+      "update_mode": "curve_sequential",
+      "loss_name": "nrmse2"
+    },
+    "curve_sequential_regularized": {
+      "update_mode": "curve_sequential",
+      "loss_name": "smooth_alpha"
+    }
+  },
+  "approach_run_order": [
+    "full_batch_nrmse2",
+    "curve_sequential_nrmse2",
+    "curve_sequential_regularized"
+  ],
+  "loss_specs": {
+    "nrmse2": {
+      "alpha_smooth": 0.0,
+      "beta_alpha": 0.0,
+      "description": "NRMSE^2 only"
+    },
+    "smooth_alpha": {
+      "alpha_smooth": 0.0002,
+      "beta_alpha": 1e-05,
+      "description": "NRMSE^2 + 2e-4*smoothness + 1e-5*alpha_regularization"
+    }
+  },
+  "n_epochs": 1000,
+  "comparison_checkpoint_epoch": 200,
+  "eval_every": 50,
+  "gradient_diagnostic_every": 50,
+  "trace_epochs": [
+    1,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900,
+    1000
+  ],
+  "init_seed": 2025,
+  "shuffle_seed": 314159,
+  "max_grad_norm": 1.0,
+  "best_metric": "mean_nrmse",
+  "dataset_sha256": "f362f4eb30fca112a15a69446ed2d2e6ed4907a3eb42dabed842d01cd3e642bf",
+  "emb_eq_sha256": "6681657c8d4b3518e9ddb3f7893fc13a9aa8e3d497e52e7e891860a3afec740f",
+  "initial_params_sha256": "f37c486657cdaf2c360bb25696049f695eb5315aaa998696fb2f874aa2c2db7f",
+  "parameter_count": 12301,
+  "model_configuration": {
+    "ALPHA_MODE_B_ACTIVE": "NODE",
+    "ALPHA_MODE_C_ACTIVE": "NODE",
+    "USE_C_ACTIVE": true,
+    "USE_TAIL_B": false,
+    "USE_TAIL_C": false,
+    "P_SCALE": 225.0,
+    "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+  },
+  "notebook_global_regularization": {
+    "alpha_smooth_3": null,
+    "alpha_l2_3": null,
+    "alpha_branch_3": null,
+    "beta_tau": null,
+    "beta_alpha": null
+  },
+  "expected_model_configuration": {
+    "ALPHA_MODE_B_ACTIVE": "AB",
+    "ALPHA_MODE_C_ACTIVE": "AB",
+    "USE_C_ACTIVE": true,
+    "USE_TAIL_B": false,
+    "USE_TAIL_C": false,
+    "P_SCALE": 225.0,
+    "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+  },
+  "strict_fingerprints": false,
+  "fingerprint_checks": {
+    "dataset_sha256": {
+      "current": "f362f4eb30fca112a15a69446ed2d2e6ed4907a3eb42dabed842d01cd3e642bf",
+      "expected": "3c94cc6b1167c41df8be32db4274d061f4f5b080cf286f1c6c4532cd7ba14c0b",
+      "passed": false
+    },
+    "emb_eq_sha256": {
+      "current": "6681657c8d4b3518e9ddb3f7893fc13a9aa8e3d497e52e7e891860a3afec740f",
+      "expected": "bc72d227ecc57066a29200cb92112ec13f000fa2e64b05b63f6c74635b68e39e",
+      "passed": false
+    },
+    "initial_params_sha256": {
+      "current": "f37c486657cdaf2c360bb25696049f695eb5315aaa998696fb2f874aa2c2db7f",
+      "expected": "b7b9b73aec4abf4cfcf7b69ed7314ee174400e32a3401cd9b573cfbb84462865",
+      "passed": false
+    },
+    "parameter_count": {
+      "current": 12301,
+      "expected": 12301,
+      "passed": true
+    },
+    "model_configuration": {
+      "current": {
+        "ALPHA_MODE_B_ACTIVE": "NODE",
+        "ALPHA_MODE_C_ACTIVE": "NODE",
+        "USE_C_ACTIVE": true,
+        "USE_TAIL_B": false,
+        "USE_TAIL_C": false,
+        "P_SCALE": 225.0,
+        "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+      },
+      "expected": {
+        "ALPHA_MODE_B_ACTIVE": "AB",
+        "ALPHA_MODE_C_ACTIVE": "AB",
+        "USE_C_ACTIVE": true,
+        "USE_TAIL_B": false,
+        "USE_TAIL_C": false,
+        "P_SCALE": 225.0,
+        "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+      },
+      "passed": false,
+      "mismatches": [
+        {
+          "key": "ALPHA_MODE_B_ACTIVE",
+          "current": "NODE",
+          "expected": "AB"
+        },
+        {
+          "key": "ALPHA_MODE_C_ACTIVE",
+          "current": "NODE",
+          "expected": "AB"
+        }
+      ]
+    }
+  },
+  "common_setup_time_s": 212.67372960003559,
+  "jit_warmup": {
+    "enabled": true,
+    "warmup_time_s": 160.98231590003707,
+    "n_curves_warmed": 20,
+    "learning_rates_warmed": [
+      2e-05,
+      0.0002,
+      0.002
+    ],
+    "losses_warmed": [
+      "nrmse2",
+      "smooth_alpha"
+    ]
+  },
+  "basis_and_diagnostic_warmup_s": 51.59477510000579,
+  "projection_basis_loss": "nrmse2"
+}

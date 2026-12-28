@@ -1,0 +1,26 @@
+# Python 3.13. These are the package versions with which the code was run (Python 3.13.7, Windows 11).
+# Install: py -3.13 -m pip install -r requirements.txt   (Linux, macOS: python3.13 -m pip install -r requirements.txt)
+
+# Models, training, analysis and figures (visco/bc_integrator.py uses JAX internals: keep jax 0.11)
+jax==0.11.2
+jaxlib==0.11.2
+optax==0.2.8
+numpy==2.5.4
+scipy==1.18.1
+pandas==3.1.0
+matplotlib==3.11.2
+openpyxl==3.1.5
+pillow==12.1.0
+
+# Notebooks: kernel, headless runs (tools/run_nb.py) and the interactive 3D surface of multimatNODE_training.ipynb
+ipykernel==7.4.0
+ipython==9.9.0
+nbformat==5.10.4
+nbconvert==7.17.0
+nbclient==0.10.4
+plotly==7.1.0
+ipywidgets==8.1.9
+anywidget==0.11.0
+
+# Optional: lowers the priority of the long parallel runs (the scripts also run without it)
+psutil==7.2.1

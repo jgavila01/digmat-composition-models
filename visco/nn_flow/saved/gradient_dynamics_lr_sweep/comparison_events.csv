@@ -1,0 +1,10 @@
+run_id,learning_rate,lr_tag,approach,epoch,optimizer_step,event,detail
+lr_2e-05__full_batch_nrmse2,2e-05,lr_2e-05,full_batch_nrmse2,200,200,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-05__curve_sequential_nrmse2,2e-05,lr_2e-05,curve_sequential_nrmse2,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-05__curve_sequential_regularized,2e-05,lr_2e-05,curve_sequential_regularized,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-04__full_batch_nrmse2,0.0002,lr_2e-04,full_batch_nrmse2,200,200,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-04__curve_sequential_nrmse2,0.0002,lr_2e-04,curve_sequential_nrmse2,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-04__curve_sequential_regularized,0.0002,lr_2e-04,curve_sequential_regularized,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-03__full_batch_nrmse2,0.002,lr_2e-03,full_batch_nrmse2,200,200,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-03__curve_sequential_nrmse2,0.002,lr_2e-03,curve_sequential_nrmse2,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.
+lr_2e-03__curve_sequential_regularized,0.002,lr_2e-03,curve_sequential_regularized,200,4000,comparison_checkpoint_saved,Exact state saved at epoch 200.

@@ -1,0 +1,306 @@
+{
+  "experiment_version": "gradient_dynamics_lr_sweep",
+  "critical_checks_passed": true,
+  "critical_failures": [],
+  "comparison_checkpoint_epoch": 200,
+  "expected_run_count": 9,
+  "observed_run_count": 9,
+  "checks": [
+    {
+      "check": "expected_run_count",
+      "learning_rate": NaN,
+      "approach": "ALL",
+      "passed": true,
+      "critical": true,
+      "detail": "observed=9, expected=9"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 2e-05,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.0002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "required_run_files",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": true,
+      "detail": "all required files found"
+    },
+    {
+      "check": "loss_specification",
+      "learning_rate": NaN,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "loss=nrmse2; alpha_smooth=0.0; beta_alpha=0.0"
+    },
+    {
+      "check": "loss_specification",
+      "learning_rate": NaN,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "loss=nrmse2; alpha_smooth=0.0; beta_alpha=0.0"
+    },
+    {
+      "check": "loss_specification",
+      "learning_rate": NaN,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": true,
+      "detail": "loss=smooth_alpha; alpha_smooth=0.0002; beta_alpha=1e-05"
+    },
+    {
+      "check": "common_initial_state_nrmse2_pair",
+      "learning_rate": 2e-05,
+      "approach": "full_batch_nrmse2_vs_curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "hash_match=True; initial_metrics_match=True"
+    },
+    {
+      "check": "common_initial_state_nrmse2_pair",
+      "learning_rate": 0.0002,
+      "approach": "full_batch_nrmse2_vs_curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "hash_match=True; initial_metrics_match=True"
+    },
+    {
+      "check": "common_initial_state_nrmse2_pair",
+      "learning_rate": 0.002,
+      "approach": "full_batch_nrmse2_vs_curve_sequential_nrmse2",
+      "passed": true,
+      "critical": true,
+      "detail": "hash_match=True; initial_metrics_match=True"
+    },
+    {
+      "check": "common_initial_parameters_sequential_pair",
+      "learning_rate": 2e-05,
+      "approach": "sequential_loss_ablation_pair",
+      "passed": true,
+      "critical": true,
+      "detail": "initial_parameter_hash_match=True"
+    },
+    {
+      "check": "common_initial_parameters_sequential_pair",
+      "learning_rate": 0.0002,
+      "approach": "sequential_loss_ablation_pair",
+      "passed": true,
+      "critical": true,
+      "detail": "initial_parameter_hash_match=True"
+    },
+    {
+      "check": "common_initial_parameters_sequential_pair",
+      "learning_rate": 0.002,
+      "approach": "sequential_loss_ablation_pair",
+      "passed": true,
+      "critical": true,
+      "detail": "initial_parameter_hash_match=True"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 2e-05,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 2e-05,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=1000, expected=1000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 2e-05,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.0002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.0002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=1000, expected=1000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.0002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=20000, expected=20000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.002,
+      "approach": "curve_sequential_regularized",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    },
+    {
+      "check": "optimizer_step_count",
+      "learning_rate": 0.002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "observed=1000, expected=1000, last_epoch=1000"
+    },
+    {
+      "check": "completed_requested_epochs",
+      "learning_rate": 0.002,
+      "approach": "full_batch_nrmse2",
+      "passed": true,
+      "critical": false,
+      "detail": "last_epoch=1000, aborted_nonfinite=False"
+    }
+  ]
+}

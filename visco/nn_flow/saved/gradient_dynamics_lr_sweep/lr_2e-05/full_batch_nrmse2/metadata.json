@@ -1,0 +1,154 @@
+{
+  "run_id": "lr_2e-05__full_batch_nrmse2",
+  "experiment_version": "gradient_dynamics_lr_sweep",
+  "learning_rate": 2e-05,
+  "lr_tag": "lr_2e-05",
+  "approach": "full_batch_nrmse2",
+  "update_mode": "full_batch",
+  "loss_name": "nrmse2",
+  "loss_spec": {
+    "alpha_smooth": 0.0,
+    "beta_alpha": 0.0,
+    "description": "NRMSE^2 only"
+  },
+  "n_epochs_requested": 1000,
+  "last_epoch": 1000,
+  "comparison_checkpoint_epoch": 200,
+  "optimizer_steps": 1000,
+  "training_gradient_evals": 20000,
+  "diagnostic_gradient_evals": 440,
+  "evaluation_forward_evals": 460,
+  "diagnostic_forward_evals": 0,
+  "common_initial_params_sha256": "f37c486657cdaf2c360bb25696049f695eb5315aaa998696fb2f874aa2c2db7f",
+  "initial_parameter_sha256": "f37c486657cdaf2c360bb25696049f695eb5315aaa998696fb2f874aa2c2db7f",
+  "best_epoch": 1000,
+  "best_optimizer_step": 1000,
+  "best_metric_name": "mean_nrmse",
+  "best_metrics": {
+    "mean_loss": 0.013465220832698976,
+    "mean_mse": 0.013465220832698976,
+    "mean_nrmse": 0.1003323692698737,
+    "median_nrmse": 0.09212870998269493,
+    "p95_nrmse": 0.18108000073103828,
+    "max_nrmse": 0.20146149306303793,
+    "mean_smooth": 8.95495226481464e-05,
+    "mean_l2": 1052.878160032405,
+    "mean_branch": 0.0069468319524465996,
+    "mean_tau_reg": 0.0005389891900617145,
+    "mean_alpha_reg": 5.646758174161166,
+    "weighted_smooth_contribution": 0.0,
+    "weighted_alpha_contribution": 0.0
+  },
+  "best_timing": {
+    "elapsed_update_s": 15565.890858500963,
+    "elapsed_evaluation_s": 56.44207860017195,
+    "elapsed_algorithm_s": 15622.332937101135,
+    "elapsed_diagnostic_s": 333.08511090034153,
+    "elapsed_trace_s": 0.06694099970627576,
+    "elapsed_logging_s": 0.05912739981431514,
+    "elapsed_io_s": 0.11997679981868714,
+    "elapsed_wall_s": 15956.704919400043,
+    "elapsed_unaccounted_s": 1.0408261992270127
+  },
+  "final_metrics": {
+    "mean_loss": 0.013465220832698976,
+    "mean_mse": 0.013465220832698976,
+    "mean_nrmse": 0.1003323692698737,
+    "median_nrmse": 0.09212870998269493,
+    "p95_nrmse": 0.18108000073103828,
+    "max_nrmse": 0.20146149306303793,
+    "mean_smooth": 8.95495226481464e-05,
+    "mean_l2": 1052.878160032405,
+    "mean_branch": 0.0069468319524465996,
+    "mean_tau_reg": 0.0005389891900617145,
+    "mean_alpha_reg": 5.646758174161166,
+    "weighted_smooth_contribution": 0.0,
+    "weighted_alpha_contribution": 0.0
+  },
+  "timing": {
+    "elapsed_update_s": 15565.890858500963,
+    "elapsed_evaluation_s": 58.849334800150245,
+    "elapsed_algorithm_s": 15624.740193301113,
+    "elapsed_diagnostic_s": 345.76031070027966,
+    "elapsed_trace_s": 0.06694099970627576,
+    "elapsed_logging_s": 0.06193049973808229,
+    "elapsed_io_s": 0.16057559987530112,
+    "elapsed_wall_s": 15971.834535600035,
+    "elapsed_unaccounted_s": 1.0445844993228093
+  },
+  "time_to_nrmse_threshold": {
+    "0.12": {
+      "threshold": 0.12,
+      "epoch": 350,
+      "optimizer_step": 350,
+      "algorithm_time_s": 6770.844606200582,
+      "update_time_s": 6746.250260700472,
+      "wall_time_s": 6923.140412700013
+    },
+    "0.1": {
+      "threshold": 0.1,
+      "epoch": null,
+      "optimizer_step": null,
+      "algorithm_time_s": null,
+      "update_time_s": null,
+      "wall_time_s": null
+    },
+    "0.08": {
+      "threshold": 0.08,
+      "epoch": null,
+      "optimizer_step": null,
+      "algorithm_time_s": null,
+      "update_time_s": null,
+      "wall_time_s": null
+    },
+    "0.06": {
+      "threshold": 0.06,
+      "epoch": null,
+      "optimizer_step": null,
+      "algorithm_time_s": null,
+      "update_time_s": null,
+      "wall_time_s": null
+    },
+    "0.05": {
+      "threshold": 0.05,
+      "epoch": null,
+      "optimizer_step": null,
+      "algorithm_time_s": null,
+      "update_time_s": null,
+      "wall_time_s": null
+    },
+    "0.04": {
+      "threshold": 0.04,
+      "epoch": null,
+      "optimizer_step": null,
+      "algorithm_time_s": null,
+      "update_time_s": null,
+      "wall_time_s": null
+    }
+  },
+  "aborted_nonfinite": false,
+  "trace_epochs": [
+    1,
+    100,
+    200,
+    300,
+    400,
+    500,
+    600,
+    700,
+    800,
+    900,
+    1000
+  ],
+  "gradient_diagnostic_every": 50,
+  "save_full_gradients": false,
+  "model_configuration": {
+    "ALPHA_MODE_B_ACTIVE": "NODE",
+    "ALPHA_MODE_C_ACTIVE": "NODE",
+    "USE_C_ACTIVE": true,
+    "USE_TAIL_B": false,
+    "USE_TAIL_C": false,
+    "P_SCALE": 225.0,
+    "BC_INTEGRATOR_TAG": "bc_integrator 2026-11-02 sdirk2"
+  }
+}

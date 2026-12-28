@@ -1,0 +1,28 @@
+{
+ "spring": "NODE",
+ "n_steps": 240,
+ "seconds_fe": 14.313600063323975,
+ "seconds_ref": 145.90046000480652,
+ "peak": 0.24207338497106456,
+ "lam_a_max": 1.3925770422605832,
+ "lam_b_max": 1.0074229577394167,
+ "lam_max": 1.2,
+ "rate": 0.01,
+ "equilibrium": 8.383541123722198e-11,
+ "elements_equal_force": 8.383518192183797e-11,
+ "element_vs_reaction": 8.383518192183797e-11,
+ "A30_own_path": 1.7574517445550115e-06,
+ "A95_own_path": 1.2725665928821383e-08,
+ "split_vs_reference": 9.913377230219567e-09,
+ "split_rel": 2.5252055581255887e-08,
+ "force_vs_reference": 1.6187110184189292e-06,
+ "newton_max": 2,
+ "res_local": 1.1770506484893515e-16,
+ "_code": {
+  "fem_core": "2cadec418dfe0a4a6a5b054ac608c5ab",
+  "fem_checks": "d5910c4be577e2197b61721ab97871c7",
+  "ls_models": "70f0efd2b76b3f90eafb22be32a21940",
+  "ls_node": "9e55964fb58a37781eff38701b6cbf81"
+ },
+ "_written": "2026-12-27 19:20:11"
+}

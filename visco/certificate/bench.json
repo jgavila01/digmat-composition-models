@@ -1,0 +1,989 @@
+{
+ "note": "Bench definition, fixed on 2 Nov 2026 (selected with the checkpoints of that day, since retrained). Curves: curve_order, the 20 training curves of every model of models.py. 'core' (36 (model, curve) pairs: each model's worst curve under the old 24 Oct scheme, every curve with a clip, band or quasi-steady regime in the exact solution, every curve the converged old scheme missed, and the 10 largest old-scheme errors) is the curve set of unit test T4 and of 'bench_run.py --models core'. 'hard_curves' (159 of 240, reasons per curve) only feed the 'hard_pass' count of score.py; nnflow_NODE and barrier_AB joined on 3 Nov and have none.",
+ "created": "2026-11-02 15:59",
+ "data": "data_visco/training/UC_visco_ALL_AgVe_MULTI_physical_time.npz",
+ "curve_order": [
+  "A30_Black__0p001ps",
+  "A30_Black__0p01ps",
+  "A30_Black__0p1ps",
+  "A30_Black__0p5ps",
+  "A50_Black__0p001ps",
+  "A50_Black__0p01ps",
+  "A50_Black__0p1ps",
+  "A50_Black__0p5ps",
+  "A70_Black__0p001ps",
+  "A70_Black__0p01ps",
+  "A70_Black__0p1ps",
+  "A70_Black__0p5ps",
+  "A85_Grey__0p001ps",
+  "A85_Grey__0p01ps",
+  "A85_Grey__0p1ps",
+  "A85_Grey__0p5ps",
+  "A95_Grey__0p001ps",
+  "A95_Grey__0p01ps",
+  "A95_Grey__0p1ps",
+  "A95_Grey__0p5ps"
+ ],
+ "target": {
+  "max_dP_pct_of_range": 0.2,
+  "abs_dNRMSE": 0.0002,
+  "extra_load_reversals": 0
+ },
+ "reference": {
+  "solver": "scipy Radau (BDF cross-check), per data step, events at the RHS kinks, projected state constraints, TAU_TOL band and quasi-steady fallback (ref_solve.py)",
+  "rtol": 1e-12,
+  "atol": 1e-14,
+  "xcheck": "BDF at the same tolerances; Radau at rtol 1e-10, atol 1e-12 on a curve where BDF stops",
+  "files": "refs/<model>.npz, refs/<model>.json"
+ },
+ "core": [
+  [
+   "semi_AB__current_powerlaw",
+   "A95_Grey__0p5ps"
+  ],
+  [
+   "semi_AB__current_powerlaw",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "semi_AB__current_powerlaw",
+   "A85_Grey__0p001ps"
+  ],
+  [
+   "semi_AB__split_B_linear_C_nonlinear",
+   "A30_Black__0p5ps"
+  ],
+  [
+   "semi_AB__split_B_linear_C_nonlinear",
+   "A95_Grey__0p001ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw_f1",
+   "A85_Grey__0p5ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw_f1",
+   "A70_Black__0p001ps"
+  ],
+  [
+   "semi_AB__B_taupow__C_statepow",
+   "A30_Black__0p5ps"
+  ],
+  [
+   "semi_AB__B_taupow__C_statepow",
+   "A70_Black__0p01ps"
+  ],
+  [
+   "semi_AB__B_linpow__C_statepow",
+   "A70_Black__0p001ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A95_Grey__0p5ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A30_Black__0p01ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A50_Black__0p01ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A50_Black__0p1ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "semi_AB__B_full__C_nonlinear",
+   "A85_Grey__0p01ps"
+  ],
+  [
+   "semi_NODE__split_B_linear_C_nonlinear",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "semi_NODE__B_taupow__C_statepow",
+   "A50_Black__0p5ps"
+  ],
+  [
+   "nnflow_AB",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "nnflow_AB",
+   "A50_Black__0p5ps"
+  ],
+  [
+   "nnflow_AB",
+   "A70_Black__0p01ps"
+  ],
+  [
+   "nnflow_AB",
+   "A85_Grey__0p01ps"
+  ],
+  [
+   "nnflow_AB",
+   "A85_Grey__0p1ps"
+  ],
+  [
+   "nnflow_AB",
+   "A85_Grey__0p5ps"
+  ],
+  [
+   "nnflow_AB",
+   "A95_Grey__0p001ps"
+  ],
+  [
+   "nnflow_AB",
+   "A95_Grey__0p01ps"
+  ],
+  [
+   "nnflow_AB",
+   "A95_Grey__0p1ps"
+  ],
+  [
+   "nnflow_AB",
+   "A95_Grey__0p5ps"
+  ],
+  [
+   "AplusB_AB",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "FD_BC",
+   "A30_Black__0p5ps"
+  ],
+  [
+   "semi_AB__split_B_linear_C_nonlinear",
+   "A50_Black__0p5ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw_f1",
+   "A70_Black__0p5ps"
+  ],
+  [
+   "semi_AB__B_taupow__C_statepow",
+   "A50_Black__0p5ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw_f1",
+   "A50_Black__0p5ps"
+  ],
+  [
+   "semi_AB__simple_powerlaw",
+   "A95_Grey__0p5ps"
+  ]
+ ],
+ "models": {
+  "semi_AB__current_powerlaw": {
+   "hard_curves": [
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p01ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p01ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p1ps": [
+     "olderr"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p01ps": [
+     "stiff"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "zigzag",
+     "olderr",
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "zigzag"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr",
+     "oldconv"
+    ],
+    "A85_Grey__0p001ps": [
+     "init",
+     "oldconv"
+    ],
+    "A85_Grey__0p01ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "init",
+     "olderr"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_AB__split_B_linear_C_nonlinear": {
+   "hard_curves": [
+    "A30_Black__0p001ps",
+    "A30_Black__0p01ps",
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p01ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A30_Black__0p01ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A30_Black__0p1ps": [
+     "zigzag"
+    ],
+    "A30_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p01ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p1ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "stiff"
+    ],
+    "A70_Black__0p5ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "clip:flowcap:B",
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_AB__simple_powerlaw": {
+   "hard_curves": [
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p01ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A70_Black__0p001ps": [
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "stiff"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p01ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "init",
+     "olderr"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_AB__simple_powerlaw_f1": {
+   "hard_curves": [
+    "A30_Black__0p5ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "oldconv",
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "stiff"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ],
+    "A95_Grey__0p001ps": [
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_AB__B_taupow__C_statepow": {
+   "hard_curves": [
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p1ps": [
+     "stiff"
+    ],
+    "A30_Black__0p5ps": [
+     "zigzag",
+     "olderr",
+     "oldconv"
+    ],
+    "A50_Black__0p001ps": [
+     "stiff"
+    ],
+    "A50_Black__0p1ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "olderr",
+     "oldconv"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ],
+    "A95_Grey__0p001ps": [
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_AB__B_linpow__C_statepow": {
+   "hard_curves": [
+    "A30_Black__0p001ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p001ps": [
+     "stiff"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p001ps": [
+     "stiff"
+    ],
+    "A50_Black__0p1ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p1ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init",
+     "olderr"
+    ],
+    "A95_Grey__0p001ps": [
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init"
+    ]
+   }
+  },
+  "semi_AB__B_full__C_nonlinear": {
+   "hard_curves": [
+    "A30_Black__0p01ps",
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p01ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p01ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p01ps": [
+     "qss:B"
+    ],
+    "A30_Black__0p1ps": [
+     "stiff"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p01ps": [
+     "band:B",
+     "qss:B"
+    ],
+    "A50_Black__0p1ps": [
+     "qss:B",
+     "stiff"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "zigzag"
+    ],
+    "A70_Black__0p1ps": [
+     "zigzag"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr",
+     "oldconv"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p01ps": [
+     "olderr",
+     "oldconv"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "init",
+     "olderr"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init",
+     "zigzag",
+     "olderr"
+    ]
+   }
+  },
+  "semi_NODE__split_B_linear_C_nonlinear": {
+   "hard_curves": [
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p1ps": [
+     "olderr"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "stiff"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init"
+    ]
+   }
+  },
+  "semi_NODE__B_taupow__C_statepow": {
+   "hard_curves": [
+    "A30_Black__0p001ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p001ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p001ps": [
+     "stiff"
+    ],
+    "A50_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p1ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "init",
+     "olderr"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p001ps": [
+     "init"
+    ],
+    "A85_Grey__0p1ps": [
+     "init"
+    ],
+    "A85_Grey__0p5ps": [
+     "init"
+    ],
+    "A95_Grey__0p001ps": [
+     "init"
+    ],
+    "A95_Grey__0p1ps": [
+     "init"
+    ],
+    "A95_Grey__0p5ps": [
+     "init"
+    ]
+   }
+  },
+  "nnflow_AB": {
+   "hard_curves": [
+    "A30_Black__0p001ps",
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p01ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p01ps",
+    "A85_Grey__0p1ps",
+    "A85_Grey__0p5ps",
+    "A95_Grey__0p001ps",
+    "A95_Grey__0p01ps",
+    "A95_Grey__0p1ps",
+    "A95_Grey__0p5ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p001ps": [
+     "olderr"
+    ],
+    "A30_Black__0p1ps": [
+     "olderr"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p001ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p01ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A50_Black__0p1ps": [
+     "zigzag"
+    ],
+    "A50_Black__0p5ps": [
+     "clip:gclip_hi:C",
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "zigzag",
+     "olderr",
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "zigzag",
+     "olderr",
+     "oldconv",
+     "stiff"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p01ps": [
+     "clip:xchain:C",
+     "zigzag",
+     "olderr",
+     "oldconv"
+    ],
+    "A85_Grey__0p1ps": [
+     "clip:xchain:C",
+     "zigzag",
+     "olderr"
+    ],
+    "A85_Grey__0p5ps": [
+     "clip:xchain:C",
+     "zigzag",
+     "olderr"
+    ],
+    "A95_Grey__0p001ps": [
+     "clip:xchain:C",
+     "clip:gclip_lo:C",
+     "zigzag",
+     "olderr",
+     "oldconv"
+    ],
+    "A95_Grey__0p01ps": [
+     "clip:xchain:C",
+     "clip:gclip_lo:C",
+     "zigzag",
+     "olderr"
+    ],
+    "A95_Grey__0p1ps": [
+     "clip:xchain:C",
+     "clip:gclip_lo:C",
+     "zigzag",
+     "olderr"
+    ],
+    "A95_Grey__0p5ps": [
+     "clip:xchain:C",
+     "clip:gclip_lo:C",
+     "zigzag"
+    ]
+   }
+  },
+  "AplusB_AB": {
+   "hard_curves": [
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps"
+   ],
+   "hard_reasons": {
+    "A70_Black__0p1ps": [
+     "stiff"
+    ],
+    "A70_Black__0p5ps": [
+     "olderr",
+     "stiff"
+    ]
+   }
+  },
+  "FD_BC": {
+   "hard_curves": [
+    "A30_Black__0p1ps",
+    "A30_Black__0p5ps",
+    "A50_Black__0p001ps",
+    "A50_Black__0p01ps",
+    "A50_Black__0p1ps",
+    "A50_Black__0p5ps",
+    "A70_Black__0p001ps",
+    "A70_Black__0p01ps",
+    "A70_Black__0p1ps",
+    "A70_Black__0p5ps",
+    "A85_Grey__0p01ps"
+   ],
+   "hard_reasons": {
+    "A30_Black__0p1ps": [
+     "olderr"
+    ],
+    "A30_Black__0p5ps": [
+     "olderr"
+    ],
+    "A50_Black__0p001ps": [
+     "olderr",
+     "stiff"
+    ],
+    "A50_Black__0p01ps": [
+     "olderr"
+    ],
+    "A50_Black__0p1ps": [
+     "olderr"
+    ],
+    "A50_Black__0p5ps": [
+     "olderr"
+    ],
+    "A70_Black__0p001ps": [
+     "olderr",
+     "stiff"
+    ],
+    "A70_Black__0p01ps": [
+     "olderr"
+    ],
+    "A70_Black__0p1ps": [
+     "olderr"
+    ],
+    "A70_Black__0p5ps": [
+     "olderr"
+    ],
+    "A85_Grey__0p01ps": [
+     "olderr"
+    ]
+   }
+  }
+ }
+}

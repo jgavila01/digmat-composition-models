@@ -1,0 +1,48 @@
+{
+  "workflow": "A-series only",
+  "materials_used": [
+    "A30 Black",
+    "A50 Black",
+    "A70 Black",
+    "A85 Grey",
+    "A95 Grey"
+  ],
+  "EMB_DIM": 2,
+  "HIDDEN": 32,
+  "BATCH_SIZE": 1024,
+  "PRINT_EVERY": 50,
+  "VAL_FRAC": 0.2,
+  "LR_NH": 0.001,
+  "N_EPOCHS_NH": 1000,
+  "SEED_NH": 2025,
+  "MU_MIN_NH": 1e-06,
+  "LR_FUNG": 0.001,
+  "N_EPOCHS_FUNG": 15000,
+  "SEED_FUNG": 2026,
+  "MU_MIN_FUNG": 1e-06,
+  "B_MIN_FUNG": 1e-06,
+  "USE_BOUNDED_B": true,
+  "B_MAX_FUNG": 7.0,
+  "EXP_ARG_CAP": 50.0,
+  "LR_AB": 0.0005,
+  "N_EPOCHS_AB": 5000,
+  "SEED_AB": 7,
+  "MU_MIN_AB": 1e-06,
+  "N_MIN_AB": 2.0,
+  "MU_AB_INIT": 0.17,
+  "N_AB_INIT": 2.2,
+  "L2_EMB": 1e-06,
+  "L2_HEAD": 1e-06,
+  "q1_to_idx": {
+    "AgBlack": 0
+  },
+  "q2_to_idx": {
+    "VeroWhite": 0,
+    "X": 1
+  },
+  "n_rows_total": 3000,
+  "n_rows_train": 2400,
+  "n_rows_val": 600,
+  "saved_at": "2026-11-04 14:09:34",
+  "note": "A-series only. P11 = nominal stress First Piola. DM8530 and Vero White excluded."
+}

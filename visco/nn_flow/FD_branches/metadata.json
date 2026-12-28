@@ -1,0 +1,27 @@
+{
+    "model": "3-branch viscoelastic, EQ unchanged, B/C Fung-Demiray",
+    "output_folder": "visco/nn_flow/FD_branches",
+    "cases": [
+        "FD-B+C"
+    ],
+    "selected_cases": [
+        "FD-B+C"
+    ],
+    "FD_BRANCH_TOTAL_EPOCHS": 2000,
+    "FD_BRANCH_INIT_SEED": 2026,
+    "FD_BRANCH_SHUFFLE_SEED": 20260707,
+    "LR_BB3": 0.0001,
+    "MAX_GRAD_NORM_BB3": 1.0,
+    "FD_EPS": 1e-06,
+    "FD_EXP_ARG_CAP": 40.0,
+    "alpha_smooth_3": 0.0002,
+    "alpha_l2_3": 0.0,
+    "alpha_branch_3": 0.0,
+    "beta_tau": 0.0,
+    "beta_alpha": 0.0,
+    "note": "No historical AB BB3 checkpoint is loaded; each case starts from init_bb3_params or resumes from this folder only.",
+    "output_root": "visco/nn_flow",
+    "clock": "physical time, t = sum|d lambda| / rate (UC_visco_ALL_AgVe_MULTI_physical_time.npz)",
+    "bc_integrator": "bc_integrator 2026-11-02 sdirk2",
+    "bc_settings": "sdirk2 atol_x=1e-05 atol_P=0.001 n_max=256 newton_max=60 newton_tol=1e-13 ad=adjoint"
+}

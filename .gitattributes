@@ -1,0 +1,2 @@
+# Keep every file byte for byte in every clone: the project records checksums of data and code files.
+* -text

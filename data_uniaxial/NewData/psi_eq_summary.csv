@@ -1,0 +1,8 @@
+﻿Material,RefRate,RefRate_value_1_per_s,RefRate_label,PhaseUsed,YieldCutApplied,YieldStatus,YieldAlpha,YieldStrain,YieldStress_MPa,InitialTangent_E0_MPa,eps_max,sigma_eq_final_MPa,psi_eq_final_MPa,n_load_curves,n_unload_curves
+A30 Black,0p001ps,0.001,0.001 /s,load+unload,False,not_applicable,,,,,1.08019422756471,0.9739311501668859,0.3885594576319475,1,1
+A50 Black,0p001ps,0.001,0.001 /s,load+unload,False,not_applicable,,,,,1.192576293591682,1.54035618209854,0.621074511675963,1,1
+A70 Black,0p001ps,0.001,0.001 /s,load+unload,False,not_applicable,,,,,1.110726249877718,5.26726008800135,1.383203135805709,1,1
+A85 Grey,0p001ps,0.001,0.001 /s,load+unload,False,not_applicable,,,,,1.127635545004518,11.62715223603125,2.8704824463163745,1,1
+A95 Grey,0p001ps,0.001,0.001 /s,load+unload,False,not_applicable,,,,,1.134823119214808,23.5246730561823,5.62071241775462,1,1
+DM8530 PPlike,0p001ps,0.001,0.001 /s,load_only_yield_cut,True,yield_detected_tangent_drop,0.85,0.06052855944451917,26.594922301385058,494.332727523503,0.06052855944451917,26.685043487878353,0.9012748475314295,1,1
+Vero White,0p001ps,0.001,0.001 /s,load_only_yield_cut,True,yield_detected_tangent_drop,0.85,0.06059574973025089,36.694225428358216,672.7711204449413,0.06059574973025089,36.835352521191155,1.1775816534509345,1,1

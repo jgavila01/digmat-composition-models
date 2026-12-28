@@ -1,0 +1,79 @@
+# Local folders and files that are not part of the public repository
+_internal/
+plastic/
+preprint/
+CLAUDE.md
+
+# Generated files, run logs, and editor, system and sync leftovers
+__pycache__/
+.ipynb_checkpoints/
+*.tmp
+*.sync-conflict-*
+~$*
+.DS_Store
+Thumbs.db
+desktop.ini
+tools/headless_out/
+paper_figures/branch_character/branch_timescales_log.txt
+hyper/multimatNODE_BoyceData_Josue/Saved_Aseries/LMO_5fold_Ponly_fair_Aseries/multiseed/logs/
+hyper/multimatNODE_BoyceData_Josue/Saved_Aseries/LMO_5fold_Ponly_fair_Aseries/multiseed/alarm_*
+hyper/multimatNODE_BoyceData_Josue/Saved_Aseries/LMO_5fold_Ponly_fair_Aseries/multiseed/DONE_multiseed.txt
+
+# PNG previews of the PDF panels (the paper uses the PDFs), a vector copy of figure1/cylinder.png,
+# and working figures of the notebooks
+paper_figures/*.png
+paper_figures/figure1/cylinder.svg
+visco/nn_flow/figs/
+
+# Logo artwork: only the round crown logo of the coin (Figs. 1E and 7C, used with permission; README) is published
+loading_scenarios/fem/geometry/*
+!loading_scenarios/fem/geometry/columbia_crown_round.png
+
+# Plane-strain compression and uniaxial tension tests of Shen and Boyce (2026): not yet public. The test workbooks
+# and every data or result file made from them are held back until the tests are public: the results in
+# loading_scenarios/results/ (all but node_checks.txt, the report of ls_node.py, which uses none of these tests),
+# Figs. 10, S13 and S14, the run of the A95 variant of Fig. 10B with its comparison, and the part 'activity' of the
+# finite-element checks. A few summary values derived from these tests remain in public files, none of them a
+# measured stress: the strain extents of the tests (the calibrated range in loading_scenarios/fem/fem_crown.py,
+# repeated in the finite-element logs and the coin results), the largest model-internal ratios over the test paths in
+# loading_scenarios/fem/results/checks.txt, and the model stresses at the tests' peak strains that
+# loading_scenarios/predict_newdata.py keeps as a smoke-test reference. The scripts that make the figures and results
+# are published.
+loading_scenarios/data_raw/
+# Channel-die tests of the printed crown disks (B. Shen, Dec 2026): not yet public; their force records and videos are
+# held back. The channel-die finite-element runs, the result of the friction calibration (friction_calibration.json)
+# and Figs. 7C and S-F2 (loading_scenarios/figures/fem/) are published.
+loading_scenarios/fem/experimental/
+
+# loading_scenarios: only the code and results that the paper uses (see loading_scenarios/README.md)
+loading_scenarios/videos/
+loading_scenarios/recalibrate_newdata.py
+loading_scenarios/recalibrate_node.py
+loading_scenarios/fig_recalibration_paper.py
+loading_scenarios/fig_unloading_paper.py
+loading_scenarios/fem/cad/
+loading_scenarios/fem/fem_figures.py
+loading_scenarios/fem/results/*
+!loading_scenarios/fem/results/checks.txt
+!loading_scenarios/fem/results/parts/
+!loading_scenarios/fem/results/crown_A60crown_*
+!loading_scenarios/fem/results/channel/
+loading_scenarios/fem/results/parts/activity_*
+loading_scenarios/results/*
+!loading_scenarios/results/node_checks.txt
+loading_scenarios/figures/**
+!loading_scenarios/figures/**/
+!loading_scenarios/figures/fem/fem_algorithm_sm.png
+!loading_scenarios/figures/fem/crown_A60.png
+!loading_scenarios/figures/fem/channel_friction_sm.png
+loading_scenarios/exploration/**
+!loading_scenarios/exploration/**/
+!loading_scenarios/exploration/README.md
+!loading_scenarios/exploration/2026-11-25_definitive_test/refit_definitive.py
+!loading_scenarios/exploration/2026-11-25_definitive_test/rule3/rule3_fix.py
+!loading_scenarios/exploration/2026-11-25_ft_multimode/ft_multi_train.py
+!loading_scenarios/exploration/2026-11-25_full_flexibility/ft/ft_model.py
+!loading_scenarios/exploration/2026-11-25_full_flexibility/ft/ft_train.py
+!loading_scenarios/exploration/2026-11-25_full_flexibility/ft_inspect/inspect_common.py
+!loading_scenarios/exploration/2026-11-28_node_recal/ft_multi_node_pub.py
+!loading_scenarios/exploration/2026-12-03_a95_win_node/ft_a95_win_node.py

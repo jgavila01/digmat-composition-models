@@ -1,0 +1,77 @@
+FE crown coin, case A60crown_AB_m20; written by fem_crown.py on 2026-12-27 15:21:20
+   code md5: fem_crown d504b5f3305bb0823e56710ff6dd95e7, fem_core 6cbf26202dc2c8d7cb71a303e4dda106, fem_lion dae804cdf680fd16606a6234062c397d, ls_models 70f0efd2b76b3f90eafb22be32a21940, ls_node 552157aeeb7248b6c4c1239c3b00b0a2; jax 0.11.2, x64; Intel64 Family 6 Model 198 Stepping 2, GenuineIntel, 24 logical cores
+   coin D 40 mm, thickness 2 mm, plane stress; half model x >= 0 (u1 = 0 on x = 0); O-grid n = 20: 2400 Q1 elements, 9600 Gauss points, 4962 dofs, edges 0.293-0.785 mm; crown 503 elements (21.0 % of the elements); mapping {'disk': 'A30 Black', 'crown': 'A60 Black'}
+   platens: rigid, frictionless, active set over 32 + 31 rim nodes (|y| > R sin 20 deg; penetration tolerance 0.0001 mm); bottom platen fixed, its apex node pinned (u2 = 0); top platen g(t)
+   program: 2 load-unload cycle(s), eps_d = g / D at 0.01 /s to 0.06 and then 0.12 (d eps 0.0025, grading 0.001 s x 1.25 after each start of contact and each reversal), each unloaded at 0.01 /s to lift-off (zero force) and followed by 60 s of free recovery (steps 0.001 s x 1.25 up to 2 s); a later cycle starts with the platen back at g = 0, which meets the recovered coin on its way down; springs AB; SDIRK2 with 8 substeps
+   cycle 1 step 10/98 (load): t 0.033 s, eps_d 0.0003, F 0.05405 N (coin), contact nodes 1/0, Newton 3 in 1 set(s), x_C 0.992628, wall 23 s
+   cycle 1 step 20/98 (load): t 0.343 s, eps_d 0.0034, F 0.14764 N (coin), contact nodes 2/1, Newton 3 in 1 set(s), x_C 0.992628, wall 44 s
+   cycle 1 step 30/98 (load): t 2.291 s, eps_d 0.0229, F 0.63149 N (coin), contact nodes 4/3, Newton 3 in 1 set(s), x_C 0.992628, wall 67 s
+   cycle 1 step 40/98 (load): t 4.764 s, eps_d 0.0476, F 1.3169 N (coin), contact nodes 6/5, Newton 3 in 1 set(s), x_C 0.992628, wall 90 s
+   cycle 1 peak: t 6.000 s, eps_d 0.0600, F 1.6833 N (coin), contact half-width 4.566 mm, wall 101 s
+   cycle 1 step 50/98 (unload): t 6.008 s, eps_d 0.0599, F 1.5258 N (coin), contact nodes 7/6, Newton 3 in 1 set(s), x_C 0.992628, wall 110 s
+   cycle 1 step 60/98 (unload): t 6.110 s, eps_d 0.0589, F 1.2618 N (coin), contact nodes 6/5, Newton 3 in 1 set(s), x_C 0.992628, wall 129 s
+   cycle 1 step 70/98 (unload): t 7.055 s, eps_d 0.0495, F 0.83162 N (coin), contact nodes 6/5, Newton 3 in 1 set(s), x_C 0.992628, wall 147 s
+   cycle 1 step 80/98 (unload): t 9.535 s, eps_d 0.0246, F 0.084207 N (coin), contact nodes 2/1, Newton 6 in 2 set(s), x_C 0.992628, wall 175 s
+   cycle 1: lift-off in step 83: last contact at eps_d 0.019454 (F 0.0002591 N), free at 0.019416 (bisection, 6 halvings); the step ends at 0.01721; coin height 39.28701 mm (apex to apex), 39.28701 mm (rim extent); wall 208 s
+   recovery step 1/60: t 10.280 s, coin height 39.28729 mm (diametral strain 0.01782), Newton 3, wall 210 s
+   recovery step 11/60: t 10.322 s, coin height 39.29862 mm (diametral strain 0.01753), Newton 3, wall 227 s
+   recovery step 21/60: t 10.709 s, coin height 39.37643 mm (diametral strain 0.01559), Newton 3, wall 245 s
+   recovery step 31/60: t 14.314 s, coin height 39.65501 mm (diametral strain 0.00862), Newton 3, wall 262 s
+   recovery step 41/60: t 32.136 s, coin height 39.97549 mm (diametral strain 0.00061), Newton 3, wall 279 s
+   recovery step 51/60: t 52.136 s, coin height 39.99873 mm (diametral strain 0.00003), Newton 2, wall 295 s
+   cycle 2: the platen, back at g = 0, meets the coin at t 70.2794 s, eps_d 0.000000 (0 free step(s); coin height 39.99991 mm)
+   cycle 2 step 10/146 (load): t 70.313 s, eps_d 0.0003, F 0.053914 N (coin), contact nodes 1/0, Newton 3 in 1 set(s), x_C 0.992628, wall 323 s
+   cycle 2 step 20/146 (load): t 70.622 s, eps_d 0.0034, F 0.1476 N (coin), contact nodes 2/1, Newton 3 in 1 set(s), x_C 0.992628, wall 344 s
+   cycle 2 step 30/146 (load): t 72.578 s, eps_d 0.0230, F 0.63331 N (coin), contact nodes 4/3, Newton 3 in 1 set(s), x_C 0.992628, wall 368 s
+   cycle 2 step 40/146 (load): t 75.065 s, eps_d 0.0479, F 1.3232 N (coin), contact nodes 6/5, Newton 3 in 1 set(s), x_C 0.992628, wall 390 s
+   cycle 2 step 50/146 (load): t 77.553 s, eps_d 0.0727, F 2.0618 N (coin), contact nodes 7/6, Newton 3 in 1 set(s), x_C 0.992628, wall 412 s
+   cycle 2 step 60/146 (load): t 80.041 s, eps_d 0.0976, F 2.908 N (coin), contact nodes 9/8, Newton 3 in 1 set(s), x_C 0.992628, wall 435 s
+   cycle 2 peak: t 82.279 s, eps_d 0.1200, F 3.7287 N (coin), contact half-width 6.786 mm, wall 453 s
+   cycle 2 step 70/146 (unload): t 82.280 s, eps_d 0.1200, F 3.6951 N (coin), contact nodes 10/9, Newton 3 in 1 set(s), x_C 0.992628, wall 454 s
+   cycle 2 step 80/146 (unload): t 82.322 s, eps_d 0.1196, F 3.2185 N (coin), contact nodes 10/9, Newton 3 in 1 set(s), x_C 0.992628, wall 471 s
+   cycle 2 step 90/146 (unload): t 82.709 s, eps_d 0.1157, F 2.8973 N (coin), contact nodes 10/9, Newton 3 in 1 set(s), x_C 0.992628, wall 489 s
+   cycle 2 step 100/146 (unload): t 84.828 s, eps_d 0.0945, F 1.7087 N (coin), contact nodes 8/7, Newton 3 in 1 set(s), x_C 0.992628, wall 512 s
+   cycle 2 step 110/146 (unload): t 87.317 s, eps_d 0.0696, F 0.78994 N (coin), contact nodes 6/5, Newton 3 in 1 set(s), x_C 0.992628, wall 535 s
+   cycle 2 step 120/146 (unload): t 89.807 s, eps_d 0.0447, F 0.19901 N (coin), contact nodes 3/2, Newton 6 in 2 set(s), x_C 0.992628, wall 559 s
+   cycle 2: lift-off in step 126: last contact at eps_d 0.031228 (F 0.0003045 N), free at 0.031190 (bisection, 6 halvings); the step ends at 0.02979; coin height 38.79966 mm (apex to apex), 38.79966 mm (rim extent); wall 595 s
+   recovery step 1/60: t 91.301 s, coin height 38.79999 mm (diametral strain 0.03000), Newton 3, wall 597 s
+   recovery step 11/60: t 91.343 s, coin height 38.81343 mm (diametral strain 0.02966), Newton 3, wall 615 s
+   recovery step 21/60: t 91.730 s, coin height 38.91370 mm (diametral strain 0.02716), Newton 3, wall 633 s
+   recovery step 31/60: t 95.335 s, coin height 39.38423 mm (diametral strain 0.01539), Newton 3, wall 654 s
+   recovery step 41/60: t 113.157 s, coin height 39.95609 mm (diametral strain 0.00110), Newton 3, wall 671 s
+   recovery step 51/60: t 133.157 s, coin height 39.99771 mm (diametral strain 0.00006), Newton 2, wall 687 s
+== summary (A60crown_AB_m20): 2 cycle(s) to eps_d 0.06, 0.12
+   cycle 1: peak force 1.6833 N (coin; nominal 2F / (pi D t) 0.0134 MPa) at t 6.000 s, eps_d 0.0600; contact half-width 4.566 mm (7 top / 6 bottom rim nodes of the half)
+   cycle 1: at the peak, A30: largest tensile log strain 0.106 (tension data to 0.61), largest compressive 0.099 (training to 1.09), eps_eq / calibrated range: max 0.16, 99th percentile 0.11; I1 - 3 <= 0.036; equivalent log strain rate <= 0.040 /s (training to 0.5 /s)
+   cycle 1: at the peak, A60: largest tensile log strain 0.038 (tension data to 0.38), largest compressive 0.065 (training to 1.12), eps_eq / calibrated range: max 0.06, 99th percentile 0.06; I1 - 3 <= 0.012; equivalent log strain rate <= 0.012 /s (training to 0.5 /s)
+   cycle 1: lift-off at eps_d 0.01943 (bisection), t 10.279 s; at the end of that step (eps_d 0.01721) the coin's diametral strain (apex to apex) is 0.01782
+   cycle 1: end of the free recovery: t 70.279 s, coin diametral strain 0.00000 (apex to apex)
+   cycle 2: the platen (from g = 0) meets the recovered coin at t 70.2794 s, eps_d 0.000000
+   cycle 2: peak force 3.7287 N (coin; nominal 2F / (pi D t) 0.02967 MPa) at t 82.279 s, eps_d 0.1200; contact half-width 6.786 mm (10 top / 9 bottom rim nodes of the half)
+   cycle 2: at the peak, A30: largest tensile log strain 0.160 (tension data to 0.61), largest compressive 0.190 (training to 1.09), eps_eq / calibrated range: max 0.23, 99th percentile 0.19; I1 - 3 <= 0.102; equivalent log strain rate <= 0.040 /s (training to 0.5 /s)
+   cycle 2: at the peak, A60: largest tensile log strain 0.078 (tension data to 0.38), largest compressive 0.141 (training to 1.12), eps_eq / calibrated range: max 0.13, 99th percentile 0.13; I1 - 3 <= 0.057; equivalent log strain rate <= 0.013 /s (training to 0.5 /s)
+   cycle 2: lift-off at eps_d 0.03121 (bisection), t 91.300 s; at the end of that step (eps_d 0.02979) the coin's diametral strain (apex to apex) is 0.03001
+   cycle 2: end of the free recovery: t 151.300 s, coin diametral strain 0.00000 (apex to apex)
+   platen force balance |F_top - F_bottom| <= 8.4e-10 of the peak
+   load: 114 steps; element evaluations per step mean 3.59 (max 7); active-set solves per step mean 1.14 (max 2); steps accepted with an unsettled set 0
+   unload: 97 steps; element evaluations per step mean 3.74 (max 8); active-set solves per step mean 1.18 (max 2); steps accepted with an unsettled set 0
+   recovery: 120 steps; element evaluations per step mean 2.81 (max 3); active-set solves per step mean 1.00 (max 1); steps accepted with an unsettled set 0
+   steps halved: 0 sub-steps from halving
+   local residual <= 5.2e-18 (B), 2.7e-15 (C); tau / cap_min <= 0.000; max |T| / P_SCALE <= 0.0002; SDIRK2 error indicator <= 3.6e-04
+   AB chain stretch over the locking stretch (clamp 0.9999): x_B <= A30 0.802902, A60 0.687714; x_C <= A30 0.841149, A60 0.992628; Gauss points past the clamp: B 0, C 0
+   whole run, A30: largest tensile log strain 0.160 (tension data to 0.61), largest compressive 0.190 (training to 1.09), eps_eq / calibrated range: max 0.23, 99th percentile 0.19; I1 - 3 <= 0.102; equivalent log strain rate <= 0.102 /s (training to 0.5 /s)
+   whole run, A60: largest tensile log strain 0.078 (tension data to 0.38), largest compressive 0.141 (training to 1.12), eps_eq / calibrated range: max 0.13, 99th percentile 0.13; I1 - 3 <= 0.057; equivalent log strain rate <= 0.013 /s (training to 0.5 /s)
+   Newton convergence order (40 triples above the round-off floor): median 1.96, 10th percentile 1.62
+   peak 1 by material (element means): A30: eps_1 0.0149 (max 0.0487), sigma_1 0.0013 (max 0.0133) MPa, D 0.0002365 (max 0.002409) MPa; A60: eps_1 0.0187 (max 0.0363), sigma_1 0.0103 (max 0.0236) MPa, D 0.0002095 (max 0.0008506) MPa
+   energy at peak 1 (half coin): external work 1.0003 mJ; stored 0.678833 (A 0.5656, B 0.113, C 0.0002938); dissipated B 0.159768, C 0.161482; balance error 2.15e-04 of the work
+   lift_off 1 by material (element means): A30: eps_1 0.0041 (max 0.0156), sigma_1 0.0002 (max 0.0018) MPa, D 0.0003585 (max 0.00311) MPa; A60: eps_1 0.0043 (max 0.0095), sigma_1 0.0004 (max 0.0019) MPa, D 0.000354 (max 0.001389) MPa
+   energy at lift_off 1 (half coin): external work 0.562848 mJ; stored 0.0705367 (A 0.04286, B 0.0276, C 7.763e-05); dissipated B 0.213126, C 0.280781; balance error -2.83e-03 of the work
+   end 1 by material (element means): A30: eps_1 0.0000 (max 0.0000), sigma_1 0.0000 (max 0.0000) MPa, D 0.0004132 (max 0.003757) MPa; A60: eps_1 0.0000 (max 0.0000), sigma_1 0.0000 (max 0.0000) MPa, D 0.0003914 (max 0.001551) MPa
+   energy at end 1 (half coin): external work 0.562848 mJ; stored 1.38099e-09 (A 6.723e-10, B 7.101e-10, C -1.397e-12); dissipated B 0.277192, C 0.288108; balance error -4.36e-03 of the work
+   peak 2 by material (element means): A30: eps_1 0.0336 (max 0.0958), sigma_1 0.0011 (max 0.0282) MPa, D 0.001275 (max 0.007594) MPa; A60: eps_1 0.0448 (max 0.0765), sigma_1 0.0217 (max 0.0510) MPa, D 0.001251 (max 0.004392) MPa
+   energy at peak 2 (half coin): external work 4.75496 mJ; stored 3.03377 (A 2.804, B 0.2298, C 0.0004077); dissipated B 1.01248, C 0.7108; balance error -4.39e-04 of the work
+   lift_off 2 by material (element means): A30: eps_1 0.0077 (max 0.0265), sigma_1 0.0003 (max 0.0028) MPa, D 0.00178 (max 0.008933) MPa; A60: eps_1 0.0084 (max 0.0170), sigma_1 0.0007 (max 0.0029) MPa, D 0.001836 (max 0.006128) MPa
+   energy at lift_off 2 (half coin): external work 2.66728 mJ; stored 0.258281 (A 0.1409, B 0.1173, C 0.000115); dissipated B 1.37089, C 1.04271; balance error -1.72e-03 of the work
+   end 2 by material (element means): A30: eps_1 0.0000 (max 0.0000), sigma_1 0.0000 (max 0.0000) MPa, D 0.001976 (max 0.01018) MPa; A60: eps_1 0.0000 (max 0.0000), sigma_1 0.0000 (max 0.0000) MPa, D 0.002021 (max 0.006853) MPa
+   energy at end 2 (half coin): external work 2.66728 mJ; stored 5.35046e-09 (A 2.564e-09, B 2.788e-09, C -1.025e-12); dissipated B 1.61163, C 1.06314; balance error -2.81e-03 of the work
+   wall time 698 s (11.6 min); 331 steps; 1109 element evaluations

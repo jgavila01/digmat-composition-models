@@ -1,0 +1,44 @@
+FE channel-die test of the crown disk, case A70crown_NODE_m20_tau3.8kPa; crown_channel.py, 2026-12-27 13:32:04
+   code md5: crown_channel 34c4480112df24c157f6d9caf6aaa604, fem_planestrain e1fb840c2bfabf85ffff7a001ca1fb3f, fem_crown d504b5f3305bb0823e56710ff6dd95e7, fem_core 6cbf26202dc2c8d7cb71a303e4dda106, fem_lion dae804cdf680fd16606a6234062c397d, ls_models 70f0efd2b76b3f90eafb22be32a21940, ls_node b6b70e7758849ef7b029c35f60a19b05; jax 0.11.2, x64; Intel64 Family 6 Model 198 Stepping 2, GenuineIntel, 24 logical cores
+   disk D 40 mm, depth 10.5 mm, plane strain (Q1-P0 mean dilatation, kappa factor 10000); half model; O-grid n = 20: 2400 elements, 4962 dofs; crown 503 elements; mapping {'disk': 'A30 Black', 'crown': 'A70 Black'}
+   program: eps_d = g / D at 0.01 /s to 0.12 and back to g = 0 (d eps 0.0025); free recovery after lift-off while the platen returns; springs NODE; SDIRK2 with 8 substeps
+   spring moduli: the model of the paper (no refit factors)
+   wall friction (Tresca, elastic slip): the faces stick to the walls until the shear stress reaches 3.8 kPa, then slide with it against the slip; elastic slip 0.01 mm; body force 2 tau / t (two faces)
+   kappa 6.509e+04 MPa (factor 10000 x max E0 / 3; E0 = A30 19.53, A70 3.978 MPa)
+   cycle 1 step 10/138 (load): t 0.033 s, eps_d 0.0003, F 0.64938 N (coin), contact nodes 1/0, Newton 3 in 1 set(s), x_C 0.000034, wall 455 s
+   cycle 1 step 20/138 (load): t 0.343 s, eps_d 0.0034, F 3.4716 N (coin), contact nodes 3/0, Newton 4 in 1 set(s), x_C 0.000089, wall 1059 s
+   cycle 1 step 30/138 (load): t 2.299 s, eps_d 0.0230, F 10.713 N (coin), contact nodes 6/2, Newton 8 in 2 set(s), x_C 0.000277, wall 1839 s
+   cycle 1 step 40/138 (load): t 4.786 s, eps_d 0.0479, F 16.842 N (coin), contact nodes 8/4, Newton 4 in 1 set(s), x_C 0.000260, wall 2192 s
+   cycle 1 step 50/138 (load): t 7.274 s, eps_d 0.0727, F 23.942 N (coin), contact nodes 9/6, Newton 3 in 1 set(s), x_C 0.000269, wall 2502 s
+   cycle 1 step 60/138 (load): t 9.761 s, eps_d 0.0976, F 32.162 N (coin), contact nodes 10/8, Newton 4 in 1 set(s), x_C 0.000283, wall 2797 s
+   peak: t 12.000 s, eps_d 0.1200, F 40.6 N (coin), contact half-width 8.420 mm, wall 3037 s
+   cycle 1 step 70/138 (unload): t 12.001 s, eps_d 0.1200, F 40.358 N (coin), contact nodes 11/9, Newton 3 in 1 set(s), x_C 0.000295, wall 3055 s
+   cycle 1 step 80/138 (unload): t 12.043 s, eps_d 0.1196, F 33.243 N (coin), contact nodes 11/9, Newton 3 in 1 set(s), x_C 0.000245, wall 3238 s
+   cycle 1 step 90/138 (unload): t 12.430 s, eps_d 0.1157, F 23.489 N (coin), contact nodes 10/9, Newton 4 in 1 set(s), x_C 0.000118, wall 3459 s
+   cycle 1 step 100/138 (unload): t 14.547 s, eps_d 0.0945, F 9.8066 N (coin), contact nodes 7/8, Newton 8 in 2 set(s), x_C 0.000320, wall 3767 s
+   cycle 1 step 110/138 (unload): t 17.035 s, eps_d 0.0697, F 2.3503 N (coin), contact nodes 4/7, Newton 8 in 2 set(s), x_C 0.000294, wall 4106 s
+   lift-off in step 116: last contact at eps_d 0.056553 (F 0.002663 N), free at 0.056514 (6 halvings); coin height 37.79729 mm; wall 4614 s
+   free step 1/43: t 18.528 s, platen g 2.1886 mm, coin height 37.79761 mm, gap 0.0138 mm, Newton 4, wall 4631 s
+   free step 11/43: t 18.570 s, platen g 2.1720 mm, coin height 37.81038 mm, gap 0.0176 mm, Newton 3, wall 4751 s
+   free step 21/43: t 18.957 s, platen g 2.0172 mm, coin height 37.90813 mm, gap 0.0747 mm, Newton 4, wall 4883 s
+   free step 31/43: t 21.082 s, platen g 1.1671 mm, coin height 38.21500 mm, gap 0.6179 mm, Newton 3, wall 5031 s
+   free step 41/43: t 23.582 s, platen g 0.1671 mm, coin height 38.41072 mm, gap 1.4222 mm, Newton 3, wall 5151 s
+== summary (A70crown_NODE_m20_tau3.8kPa)
+   peak force 40.6 N (coin, depth 10.5 mm) at t 12.000 s, eps_d 0.1200 (platen 4.800 mm); contact half-width 8.420 mm
+   at the peak, A30: largest tensile log strain 0.286 (tension data to 0.61), largest compressive 0.294 (training to 1.09), eps_eq / calibrated range: max 0.41, 99th percentile 0.30; I1 - 3 <= 0.343; equivalent log strain rate <= 0.040 /s (training to 0.5 /s)
+   at the peak, A70: largest tensile log strain 0.148 (tension data to 0.38), largest compressive 0.148 (training to 1.16), eps_eq / calibrated range: max 0.31, 99th percentile 0.23; I1 - 3 <= 0.088; equivalent log strain rate <= 0.015 /s (training to 0.5 /s)
+   lift-off at eps_d 0.05653 (platen 2.261 mm), t 18.527 s
+   end (platen back at g = 0): t 24.000 s, coin height 38.43395 mm (diametral strain 0.03915); smallest gap platen - coin top after lift-off 0.0138 mm (43 free steps)
+   platen force balance |F_top - F_bottom| <= 2.3e-01 of the peak
+   load: 69 steps; element evaluations per step mean 4.72 (max 9); active-set solves per step mean 1.28 (max 2); unsettled sets 0
+   unload: 48 steps; element evaluations per step mean 4.60 (max 8); active-set solves per step mean 1.25 (max 2); unsettled sets 0
+   free: 43 steps; element evaluations per step mean 3.28 (max 4); active-set solves per step mean 1.00 (max 1); unsettled sets 0
+   steps halved: 0 sub-steps from halving
+   local residual <= 7.0e-18 (B), 1.2e-15 (C); tau / cap_min <= 0.001; max |T| / P_SCALE <= 0.0003; SDIRK2 error indicator <= 7.3e-04
+   whole run, A30: largest tensile log strain 0.286 (tension data to 0.61), largest compressive 0.294 (training to 1.09), eps_eq / calibrated range: max 0.41, 99th percentile 0.30; I1 - 3 <= 0.343; equivalent log strain rate <= 0.219 /s (training to 0.5 /s)
+   whole run, A70: largest tensile log strain 0.148 (tension data to 0.38), largest compressive 0.148 (training to 1.16), eps_eq / calibrated range: max 0.31, 99th percentile 0.23; I1 - 3 <= 0.088; equivalent log strain rate <= 0.036 /s (training to 0.5 /s)
+   Newton order: median 1.74 (125 triples)
+   peak: external work 100.43 mJ (coin); stored 55.295, dissipated B 11.138 C 11.688, wall friction 22.304 (+ stick 0.048), volumetric (penalty) 5.60e-04; balance error -4.04e-04 of the work; max |theta - 1| 4.2e-06; sigma_33 (walls) element mean min -0.2830 MPa
+   lift_off: external work 76.265 mJ (coin); stored 10.247, dissipated B 15.91 C 18.419, wall friction 31.755 (+ stick 0.048), volumetric (penalty) 1.67e-05; balance error -1.50e-03 of the work; max |theta - 1| 1.4e-06; sigma_33 (walls) element mean min -0.0924 MPa
+   end: external work 76.265 mJ (coin); stored 5.3753, dissipated B 17.904 C 19.11, wall friction 33.949 (+ stick 0.048), volumetric (penalty) 1.58e-05; balance error -1.60e-03 of the work; max |theta - 1| 1.4e-06; sigma_33 (walls) element mean min -0.0908 MPa
+   wall time 5180 s (86.3 min); 160 steps; 688 element evaluations

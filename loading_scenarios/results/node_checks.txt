@@ -1,0 +1,196 @@
+NODE springs of the published visco model: implementation checks of ls_node.py (written by `py -3.13 ls_node.py`)
+
+Analysis choices (with the alternatives considered)
+- Which NODE. The checkpoint's own training code: nn_flow.ipynb, cell A7_core_ABNODE_UNIFIED, with ALPHA_NODE_STEPS
+  = 16 (cell A7.config), the cell that wrote the checkpoint (meta mode_tag NODE, version
+  BB3_Aseries_legacy_sequential_stateful_v3). Not used: an earlier NODE implementation, multimatNODE_visco.py (not
+  part of this repository; nn_flow imports only EmbeddingParams from it, and only if present; its module name
+  survives in the pickled classes of the checkpoints). Its NODE is an equilibrium NODE with explicit Euler,
+  y <- y + h F y, 100 steps, y0 = max(I1 - 3, 0). The semiclosed_flow NODE (12 explicit steps, y clipped, g = 10
+  tanh(f/10)) is a different model too.
+- Discretization of y' = f(y) y. The 16 exponential steps y <- y exp(f/16) are replicated exactly, because the trained
+  spring is that map. Rejected: integrating the ODE to convergence. It is a different function: check 1(b) gives the
+  difference.
+- 3D form. alpha(I1e) with I1e = sum of lam_e,i^2, in the ls_models branch (s_i = alpha (lam_e,i^2 - I1e/3), J2
+  coaxial flow, P = P_SCALE tanh(.../P_SCALE)). It is the same spring interface as AB: both springs are I1-only, so
+  there is no extra assumption. An I2 dependence cannot be identified from the uniaxial training data.
+- Time integration. ls_models.simulate, unchanged: Radau on every sample interval, rtol 1e-9, atol 1e-11.
+  - The notebooks integrate with SDIRK2 (visco/bc_integrator.py, atol_x 1e-5, atol_P 1e-3). The certificate showed
+    that SDIRK2 agrees with Radau at rtol 1e-12 within 0.026 % of the data range on the 280 training cases
+    (certificate of 27 Dec 2026; one case is off target only by two extra slope reversals).
+  - Numbers produced by SDIRK2 (the training history, the stored A60 metrics) can therefore differ from a Radau run
+    by about that much (the training history also by the change of branch A, see (2)). To separate that from an
+    implementation error, check 3 also reruns the notebook's integrator (the SDIRK2 replica). Radau is kept for
+    production because it is the reference that SDIRK2 is certified against, and because it is what the AB variant
+    uses in every loading-scenario script.
+- References, and what is compared with what:
+  (2) Training curves, 5 materials x 4 rates, uniaxial compression (data_visco/training/UC_visco_ALL_AgVe_MULTI_
+      physical_time.npz, sorted by time as the notebook). Compared with:
+      - visco/certificate/refs/nnflow_NODE.npz: Radau, rtol 1e-12, of model_ref.py. That is an independent float64
+        replica (on 2 Nov 2026, with the former branch A, it matched the notebooks' JAX evaluation of twelve models
+        to 1.4e-11; visco/certificate/models.py). Its checkpoint md5 is checked, and so is the md5 of its branch-A
+        checkpoint (recorded since 27 Dec 2026).
+      - the training history row of the saved epoch (3000), evaluated by the notebook at the saved parameters
+        (JAX + SDIRK2) with the branch A of that training, an MLP 6-32-32-2 of [Shore, P, embeddings]. Branch A is
+        now the MLP 1-8-2 of P_z (27 Dec 2026), so the history is reported, not used as a check: its difference
+        from this run includes the change of A;
+      - the certificate's SDIRK2 run (runs/cert.npz).
+      The reference and the SDIRK2 run agree with this run only if they were computed with the current branch A.
+      The comparison with the reference is also given branch by branch (A, B, C): B and C do not depend on A.
+      The NRMSE is the notebooks' own: rmse / ptp(P_data), with the model clipped to +-10 ptp (the clip never acts).
+  (3) A60 Black, a composition held out of training: the stored A60_metrics_NODE.csv and A60_metrics_AB.csv.
+      - The protocol is copied from nn_flow.ipynb, cells 54 and 58: the 8 specimens of A60black.xlsx (Specimen 6 at
+        0.01 /s); one load-unload cycle per rate to the deepest specimen lambda (n_half = max(1600, ceil(T_half/0.05)
+        + 1)); every branch at P = 86.8, as for a trained material (branch A from the P_z head, 27 Dec 2026); the
+        sign is flipped so that compression is positive; the model is interpolated to the measured lambda, loading
+        and unloading separately; R², RMSE and NRMSE are taken per rate.
+      - Control: the AB variant (ls_models springs) through the same code.
+  (4) Isotropy: equibiaxial lam(t) against uniaxial compression m = lam^-2, P_eb = -P_uc m^1.5, on synthetic cycles
+      1 -> 1.14 -> 1 followed by a 100 s rest, at four strain rates from 2.6e-4 to 2.9e-2 /s.
+- Agreement thresholds:
+  - against the Radau reference: max |dP| <= 1e-6 of the data range (tolerance-limited);
+  - against numbers produced by SDIRK2 with the same model (the training history excepted, see (2)): the
+    certificate's criteria, max |dP| <= 0.2 % of the range and |dNRMSE| <= 2e-4, with about 1e-5 expected;
+  - SDIRK2 replica against the stored A60 CSVs: round-off (the A60 metrics are printed with 5 decimals).
+Run 2026-12-27 18:57; ls_node.py md5 9e55964fb58a37781eff38701b6cbf81; ls_models.py md5 70f0efd2b76b3f90eafb22be32a21940
+== 0. Provenance
+   visco/nn_flow/saved/BB3_3branch_NODE_legacyseq_Aseries__PonlyMasked6D.pkl: md5 f866649aa163e28dc3202259f908cc34
+   visco/nn_flow/saved/BB3_3branch_AB_legacyseq_Aseries__PonlyMasked6D.pkl: md5 f538c1ba4bf84cc83e6ad7d386cddb44
+   visco/nn_flow/saved/eq_AB_Aseries.pkl: md5 da606944ff09c0ae43963dcf9586a380
+   data_visco/training/UC_visco_ALL_AgVe_MULTI_physical_time.npz: md5 f34918a88d314362608884188219e9fc
+   NODE checkpoint meta: alpha_mode_B/C NODE/NODE, best_global_epoch 3000 = last 3000 (run 6), P_SCALE 225.0, bc_integrator 2026-11-02 sdirk2 (atol_x 1e-05, atol_P 0.001, n_max 256), spring_law published
+   A30 Black, branch A (the same in both; MLP 1-8-2 of P_z): mu 0.1474 MPa, N 2.977
+   A30 Black, NODE: c_B 0.0857, c_C 3.0704 MPa; small-strain alpha(3) = 2c + 1e-6: B 0.1714, C 6.1409 MPa
+   A30 Black, AB:   B mu 0.0746 MPa, N 1.5566; C mu 3.0933 MPa, N 1.41337; alpha(3): B 0.1638, C 8.0820 MPa
+== 1. The NODE spring alone
+   (a) Against SpringNODEnn of visco/certificate/model_ref.py (independent replica; 16 steps), 5 materials x B, C, uniaxial lam_e 0.6-1.6 (I1e - 3 up to 0.85): max relative difference 0.0e+00
+   (b) Step count. Relative change of alpha if the 16 steps are replaced, 5 materials, I1e - 3 in [0, max of the training curves] (B 3.06e+00, C 4.57e-03) and in [0, 0.3]:
+           8 steps: 2.0e-01 in the training range, 2.3e-01 up to 0.3
+          32 steps: 1.2e-01 in the training range, 1.4e-01 up to 0.3
+        4096 steps (ODE converged): 2.5e-01 in the training range, 3.0e-01 up to 0.3
+   (c) alpha(I1e) [MPa] at A30 Black, NODE against AB (I1e - 3 of the training curves, all materials: B up to 3.06e+00, C up to 4.57e-03; A30 alone: B 2.12e+00, C 7.76e-04)
+       I1e - 3     NODE B     AB B     NODE C     AB C
+        0.0000     0.1714   0.1638     6.1409   8.0820
+        0.0001     0.1714   0.1639     6.5422   8.0826
+        0.0010     0.1715   0.1639    22.8208   8.0877
+        0.0030     0.1716   0.1641   120.4714   8.0991
+        0.0100     0.1719   0.1647   929.6367   8.1393
+        0.0300     0.1729   0.1664  5955.0826   8.2568
+        0.1000     0.1767   0.1727  40586.9535   8.7005
+        0.1700     0.1808   0.1796  87719.1338   9.2022
+        0.3000     0.1900   0.1943  186557.2713  10.3321
+        1.0000     0.2904   0.3713  733245.3268  37.4476
+== 2. Training curves (uniaxial compression, 20 curves), NODE; AB through ls_models.Model as the control
+   -- NODE: reference refs/nnflow_NODE.npz (created 2026-12-27 13:11, Radau rtol 1e-12, atol 1e-14); its checkpoint md5 f866649a... = the current file; its branch-A checkpoint md5 da606944... = the current file
+   A30_Black__0p001ps   n  473, range  2.868 MPa | max |P - P_ref|: total 1.3e-09, B 3.3e-11, C 1.3e-09, A 1.8e-15 MPa | NRMSE 0.0156263 (ref 0.0156263) | SDIRK2 run: max |dP| 0.0031 % of range, NRMSE 0.0156264
+   A30_Black__0p01ps    n  453, range  2.882 MPa | max |P - P_ref|: total 3.6e-09, B 7.0e-13, C 3.6e-09, A 2.7e-15 MPa | NRMSE 0.0187652 (ref 0.0187652) | SDIRK2 run: max |dP| 0.0033 % of range, NRMSE 0.0187665
+   A30_Black__0p1ps     n  381, range  4.266 MPa | max |P - P_ref|: total 9.3e-09, B 6.7e-11, C 9.3e-09, A 3.6e-15 MPa | NRMSE 0.0190468 (ref 0.0190468) | SDIRK2 run: max |dP| 0.0037 % of range, NRMSE 0.0190518
+   A30_Black__0p5ps     n  480, range  9.123 MPa | max |P - P_ref|: total 3.4e-08, B 3.2e-12, C 3.4e-08, A 2.2e-15 MPa | NRMSE 0.0243535 (ref 0.0243535) | SDIRK2 run: max |dP| 0.0016 % of range, NRMSE 0.0243496
+   A50_Black__0p001ps   n  471, range  5.076 MPa | max |P - P_ref|: total 8.3e-10, B 4.6e-12, C 8.3e-10, A 5.3e-15 MPa | NRMSE 0.0179539 (ref 0.0179539) | SDIRK2 run: max |dP| 0.0030 % of range, NRMSE 0.0179536
+   A50_Black__0p01ps    n  456, range  5.891 MPa | max |P - P_ref|: total 9.9e-09, B 4.1e-11, C 9.9e-09, A 1.1e-14 MPa | NRMSE 0.0162844 (ref 0.0162844) | SDIRK2 run: max |dP| 0.0040 % of range, NRMSE 0.0162839
+   A50_Black__0p1ps     n  402, range  7.791 MPa | max |P - P_ref|: total 3.7e-08, B 4.3e-11, C 3.7e-08, A 5.3e-15 MPa | NRMSE 0.0158225 (ref 0.0158225) | SDIRK2 run: max |dP| 0.0023 % of range, NRMSE 0.0158252
+   A50_Black__0p5ps     n  482, range 12.835 MPa | max |P - P_ref|: total 1.7e-08, B 4.5e-12, C 1.7e-08, A 6.2e-15 MPa | NRMSE 0.0173818 (ref 0.0173818) | SDIRK2 run: max |dP| 0.0012 % of range, NRMSE 0.0173795
+   A70_Black__0p001ps   n  447, range 15.994 MPa | max |P - P_ref|: total 1.2e-08, B 3.8e-11, C 1.2e-08, A 2.8e-14 MPa | NRMSE 0.0226407 (ref 0.0226407) | SDIRK2 run: max |dP| 0.0014 % of range, NRMSE 0.0226418
+   A70_Black__0p01ps    n  414, range 18.906 MPa | max |P - P_ref|: total 1.1e-08, B 9.5e-11, C 1.1e-08, A 2.8e-14 MPa | NRMSE 0.0246504 (ref 0.0246504) | SDIRK2 run: max |dP| 0.0009 % of range, NRMSE 0.0246511
+   A70_Black__0p1ps     n  477, range 26.890 MPa | max |P - P_ref|: total 1.1e-08, B 2.0e-12, C 1.1e-08, A 6.8e-14 MPa | NRMSE 0.0223830 (ref 0.0223830) | SDIRK2 run: max |dP| 0.0007 % of range, NRMSE 0.0223836
+   A70_Black__0p5ps     n  482, range 38.054 MPa | max |P - P_ref|: total 4.0e-08, B 1.7e-12, C 4.0e-08, A 5.0e-14 MPa | NRMSE 0.0182184 (ref 0.0182184) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0182172
+   A85_Grey__0p001ps    n 2038, range 35.964 MPa | max |P - P_ref|: total 2.7e-09, B 5.7e-13, C 2.7e-09, A 1.4e-13 MPa | NRMSE 0.0234135 (ref 0.0234135) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0234134
+   A85_Grey__0p01ps     n 1710, range 49.306 MPa | max |P - P_ref|: total 3.7e-09, B 1.5e-11, C 3.7e-09, A 1.2e-13 MPa | NRMSE 0.0146840 (ref 0.0146840) | SDIRK2 run: max |dP| 0.0003 % of range, NRMSE 0.0146840
+   A85_Grey__0p1ps      n 1530, range 63.977 MPa | max |P - P_ref|: total 2.2e-09, B 6.7e-12, C 2.2e-09, A 1.1e-13 MPa | NRMSE 0.0139048 (ref 0.0139048) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0139047
+   A85_Grey__0p5ps      n 1295, range 77.478 MPa | max |P - P_ref|: total 2.3e-08, B 5.6e-13, C 2.3e-08, A 9.2e-14 MPa | NRMSE 0.0158877 (ref 0.0158877) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0158877
+   A95_Grey__0p001ps    n 1842, range 73.274 MPa | max |P - P_ref|: total 1.3e-06, B 3.9e-10, C 1.3e-06, A 2.7e-13 MPa | NRMSE 0.0283730 (ref 0.0283730) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0283730
+   A95_Grey__0p01ps     n 1656, range 94.341 MPa | max |P - P_ref|: total 2.3e-08, B 2.6e-10, C 2.3e-08, A 4.1e-13 MPa | NRMSE 0.0288373 (ref 0.0288373) | SDIRK2 run: max |dP| 0.0001 % of range, NRMSE 0.0288374
+   A95_Grey__0p1ps      n 1508, range 110.309 MPa | max |P - P_ref|: total 3.1e-08, B 5.3e-11, C 3.0e-08, A 2.6e-13 MPa | NRMSE 0.0285327 (ref 0.0285327) | SDIRK2 run: max |dP| 0.0001 % of range, NRMSE 0.0285326
+   A95_Grey__0p5ps      n 1354, range 139.184 MPa | max |P - P_ref|: total 1.3e-07, B 8.6e-12, C 1.3e-07, A 3.3e-13 MPa | NRMSE 0.0276170 (ref 0.0276170) | SDIRK2 run: max |dP| 0.0001 % of range, NRMSE 0.0276169
+   NODE: worst max |P - P_ref| 1.3e-06 MPa (1.7e-08 of the data range, A95_Grey__0p001ps; by branch: A 4.1e-13, B 3.9e-10, C 1.3e-06 MPa); max |NRMSE - NRMSE_ref| 1.3e-10; against the SDIRK2 run: worst 0.0040 % of the range, max |dNRMSE| 5.0e-06; lam_v bound hits 0; 88 s
+   NODE: training history at the saved epoch 3000 (run 6; evaluated by the notebook at the saved parameters, JAX + SDIRK2, with the branch A of that training, MLP 6-32-32-2 of [Shore, P, embeddings]) | here (Radau, branch A of P_z) | difference
+      mean_nrmse    0.02050324 | 0.02071885 | +2.2e-04
+      median_nrmse  0.01952193 | 0.01890601 | -6.2e-04
+      p95_nrmse     0.02809013 | 0.02854793 | +4.6e-04
+      max_nrmse     0.02873000 | 0.02883732 | +1.1e-04
+      0p001ps  mean 0.02062358 | 0.02160148 (+9.8e-04); p95 0.02652108 | 0.02738109 (+8.6e-04); max 0.02749284 | 0.02837297 (+8.8e-04)
+      0p01ps   mean 0.01980326 | 0.02064426 (+8.4e-04); p95 0.02787610 | 0.02799993 (+1.2e-04); max 0.02873000 | 0.02883732 (+1.1e-04)
+      0p1ps    mean 0.02057933 | 0.01993795 (-6.4e-04); p95 0.02759060 | 0.02730276 (-2.9e-04); max 0.02805646 | 0.02853270 (+4.8e-04)
+      0p5ps    mean 0.02100680 | 0.02069169 (-3.2e-04); p95 0.02678869 | 0.02696432 (+1.8e-04); max 0.02741432 | 0.02761702 (+2.0e-04)
+   NODE: largest |difference| from the history 9.8e-04 (the history belongs to the earlier branch A: the difference includes the change of A, so it is not an implementation check)
+   -- AB: reference refs/nnflow_AB.npz (created 2026-12-27 13:28, Radau rtol 1e-12, atol 1e-14); its checkpoint md5 f538c1ba... = the current file; its branch-A checkpoint md5 da606944... = the current file
+   A30_Black__0p001ps   n  473, range  2.868 MPa | max |P - P_ref|: total 1.8e-09, B 1.1e-11, C 1.8e-09, A 1.8e-15 MPa | NRMSE 0.0140728 (ref 0.0140728) | SDIRK2 run: max |dP| 0.0041 % of range, NRMSE 0.0140732
+   A30_Black__0p01ps    n  453, range  2.882 MPa | max |P - P_ref|: total 1.3e-09, B 8.2e-13, C 1.3e-09, A 2.7e-15 MPa | NRMSE 0.0163844 (ref 0.0163844) | SDIRK2 run: max |dP| 0.0040 % of range, NRMSE 0.0163870
+   A30_Black__0p1ps     n  381, range  4.266 MPa | max |P - P_ref|: total 8.4e-10, B 1.4e-11, C 8.4e-10, A 3.6e-15 MPa | NRMSE 0.0161472 (ref 0.0161472) | SDIRK2 run: max |dP| 0.0022 % of range, NRMSE 0.0161516
+   A30_Black__0p5ps     n  480, range  9.123 MPa | max |P - P_ref|: total 7.1e-09, B 2.2e-11, C 7.1e-09, A 2.2e-15 MPa | NRMSE 0.0309846 (ref 0.0309846) | SDIRK2 run: max |dP| 0.0014 % of range, NRMSE 0.0309830
+   A50_Black__0p001ps   n  471, range  5.076 MPa | max |P - P_ref|: total 6.6e-09, B 5.7e-11, C 6.6e-09, A 5.3e-15 MPa | NRMSE 0.0157838 (ref 0.0157838) | SDIRK2 run: max |dP| 0.0042 % of range, NRMSE 0.0157835
+   A50_Black__0p01ps    n  456, range  5.891 MPa | max |P - P_ref|: total 9.4e-09, B 2.3e-11, C 9.4e-09, A 1.1e-14 MPa | NRMSE 0.0159830 (ref 0.0159830) | SDIRK2 run: max |dP| 0.0039 % of range, NRMSE 0.0159823
+   A50_Black__0p1ps     n  402, range  7.791 MPa | max |P - P_ref|: total 1.1e-07, B 2.3e-11, C 1.1e-07, A 5.3e-15 MPa | NRMSE 0.0171809 (ref 0.0171809) | SDIRK2 run: max |dP| 0.0025 % of range, NRMSE 0.0171836
+   A50_Black__0p5ps     n  482, range 12.835 MPa | max |P - P_ref|: total 6.4e-09, B 5.5e-11, C 6.4e-09, A 6.2e-15 MPa | NRMSE 0.0184770 (ref 0.0184770) | SDIRK2 run: max |dP| 0.0015 % of range, NRMSE 0.0184750
+   A70_Black__0p001ps   n  447, range 15.994 MPa | max |P - P_ref|: total 1.4e-08, B 1.7e-10, C 1.4e-08, A 2.8e-14 MPa | NRMSE 0.0214619 (ref 0.0214619) | SDIRK2 run: max |dP| 0.0034 % of range, NRMSE 0.0214636
+   A70_Black__0p01ps    n  414, range 18.906 MPa | max |P - P_ref|: total 4.5e-08, B 1.8e-10, C 4.5e-08, A 2.8e-14 MPa | NRMSE 0.0278071 (ref 0.0278071) | SDIRK2 run: max |dP| 0.0010 % of range, NRMSE 0.0278075
+   A70_Black__0p1ps     n  477, range 26.890 MPa | max |P - P_ref|: total 2.1e-08, B 2.4e-13, C 2.1e-08, A 6.8e-14 MPa | NRMSE 0.0208740 (ref 0.0208740) | SDIRK2 run: max |dP| 0.0007 % of range, NRMSE 0.0208752
+   A70_Black__0p5ps     n  482, range 38.054 MPa | max |P - P_ref|: total 2.0e-08, B 2.8e-12, C 2.0e-08, A 5.0e-14 MPa | NRMSE 0.0180639 (ref 0.0180639) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0180627
+   A85_Grey__0p001ps    n 2038, range 35.964 MPa | max |P - P_ref|: total 2.5e-09, B 1.5e-11, C 2.5e-09, A 1.4e-13 MPa | NRMSE 0.0195398 (ref 0.0195398) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0195397
+   A85_Grey__0p01ps     n 1710, range 49.306 MPa | max |P - P_ref|: total 2.0e-09, B 8.5e-11, C 2.0e-09, A 1.2e-13 MPa | NRMSE 0.0163399 (ref 0.0163399) | SDIRK2 run: max |dP| 0.0003 % of range, NRMSE 0.0163400
+   A85_Grey__0p1ps      n 1530, range 63.977 MPa | max |P - P_ref|: total 3.0e-09, B 2.6e-11, C 3.0e-09, A 1.1e-13 MPa | NRMSE 0.0137993 (ref 0.0137993) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0137992
+   A85_Grey__0p5ps      n 1295, range 77.478 MPa | max |P - P_ref|: total 2.0e-08, B 2.2e-13, C 2.0e-08, A 9.2e-14 MPa | NRMSE 0.0139666 (ref 0.0139666) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0139665
+   A95_Grey__0p001ps    n 1842, range 73.274 MPa | max |P - P_ref|: total 3.8e-07, B 6.7e-11, C 3.8e-07, A 2.7e-13 MPa | NRMSE 0.0273364 (ref 0.0273364) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0273364
+   A95_Grey__0p01ps     n 1656, range 94.341 MPa | max |P - P_ref|: total 1.5e-07, B 1.8e-09, C 1.5e-07, A 4.1e-13 MPa | NRMSE 0.0289541 (ref 0.0289541) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0289543
+   A95_Grey__0p1ps      n 1508, range 110.309 MPa | max |P - P_ref|: total 5.9e-08, B 2.8e-11, C 5.9e-08, A 2.6e-13 MPa | NRMSE 0.0270997 (ref 0.0270997) | SDIRK2 run: max |dP| 0.0002 % of range, NRMSE 0.0270996
+   A95_Grey__0p5ps      n 1354, range 139.184 MPa | max |P - P_ref|: total 7.5e-06, B 4.7e-12, C 7.5e-06, A 3.3e-13 MPa | NRMSE 0.0275707 (ref 0.0275707) | SDIRK2 run: max |dP| 0.0004 % of range, NRMSE 0.0275704
+   AB: worst max |P - P_ref| 7.5e-06 MPa (5.4e-08 of the data range, A95_Grey__0p5ps; by branch: A 4.1e-13, B 1.8e-09, C 7.5e-06 MPa); max |NRMSE - NRMSE_ref| 3.7e-10; against the SDIRK2 run: worst 0.0042 % of the range, max |dNRMSE| 4.3e-06; lam_v bound hits 0; 20 s
+   AB: training history at the saved epoch 3000 (run 7; evaluated by the notebook at the saved parameters, JAX + SDIRK2, with the branch A of that training, MLP 6-32-32-2 of [Shore, P, embeddings]) | here (Radau, branch A of P_z) | difference
+      mean_nrmse    0.02006741 | 0.02039136 | +3.2e-04
+      median_nrmse  0.01814406 | 0.01827046 | +1.3e-04
+      p95_nrmse     0.02898227 | 0.02905566 | +7.3e-05
+      max_nrmse     0.03095839 | 0.03098458 | +2.6e-05
+      0p001ps  mean 0.01860990 | 0.01963895 (+1.0e-03); p95 0.02537989 | 0.02616150 (+7.8e-04); max 0.02643659 | 0.02733639 (+9.0e-04)
+      0p01ps   mean 0.02026681 | 0.02109371 (+8.3e-04); p95 0.02858482 | 0.02872474 (+1.4e-04); max 0.02887827 | 0.02895414 (+7.6e-05)
+      0p1ps    mean 0.01954211 | 0.01902022 (-5.2e-04); p95 0.02591938 | 0.02585458 (-6.5e-05); max 0.02662063 | 0.02709973 (+4.8e-04)
+      0p5ps    mean 0.02185083 | 0.02181257 (-3.8e-05); p95 0.03023905 | 0.03030180 (+6.3e-05); max 0.03095839 | 0.03098458 (+2.6e-05)
+   AB: largest |difference| from the history 1.0e-03 (the history belongs to the earlier branch A: the difference includes the change of A, so it is not an implementation check)
+   I1e - 3 reached by the NODE springs on the training curves, max over every evaluation of this run (over the end-of-step states of the reference in brackets):
+      A30 Black: B 2.12e+00 (2.12e+00), C 9.79e-04 (7.76e-04)
+      A50 Black: B 2.87e+00 (2.87e+00), C 6.28e-04 (3.84e-04)
+      A70 Black: B 2.69e+00 (2.69e+00), C 2.19e-03 (1.89e-03)
+      A85 Grey: B 2.85e+00 (2.85e+00), C 4.53e-03 (4.07e-03)
+      A95 Grey: B 3.06e+00 (3.06e+00), C 5.07e-03 (4.57e-03)
+== 3. A60 Black (not trained): the stored metrics (stored / here (difference))
+   data: 8 specimens, read in 3 s; model lambda_min 0.001 /s 0.33698 (26523 points), 0.01 /s 0.33220 (3199 points), 0.1 /s 0.32801 (3199 points), 0.5 /s 0.32520 (3199 points); A at P = 86.8: mu 0.247877 MPa, N 2.650781 (the same in both)
+   stored: visco/nn_flow/saved/A60_metrics_NODE.csv, md5 d0b231db8fbd7cdea12819d3164cf920
+   stored: visco/nn_flow/saved/A60_metrics_AB.csv, md5 88a425d14cc8e52d93d99345d9073752
+   -- NODE, ls_node / ls_models (Radau), 130 s
+      0.001 /s: R² 0.998459 / 0.998459 (+1.6e-08); RMSE [MPa] 0.028197 / 0.028197 (-1.4e-07); NRMSE 0.003978 / 0.003978 (-2.0e-08); NRMSE [%] 0.397846 / 0.397844 (-2.0e-06); NRMSE load [%] 0.170434 / 0.170434 (-8.0e-08); NRMSE unload [%] 2.364225 / 2.364211 (-1.4e-05); N 96251 =
+      0.01 /s: R² 0.994938 / 0.994938 (-1.7e-08); RMSE [MPa] 0.118810 / 0.118810 (+2.0e-07); NRMSE 0.014170 / 0.014170 (+2.4e-08); NRMSE [%] 1.416980 / 1.416983 (+2.4e-06); NRMSE load [%] 0.911159 / 0.911165 (+6.3e-06); NRMSE unload [%] 1.895011 / 1.895011 (+1.4e-07); N 116755 =
+      0.1 /s: R² 0.983358 / 0.983358 (-3.9e-07); RMSE [MPa] 0.283971 / 0.283974 (+3.3e-06); NRMSE 0.022996 / 0.022996 (+2.7e-07); NRMSE [%] 2.299576 / 2.299603 (+2.7e-05); NRMSE load [%] 2.368923 / 2.368972 (+5.0e-05); NRMSE unload [%] 2.227906 / 2.227909 (+2.5e-06); N 20193 =
+      0.5 /s: R² 0.976737 / 0.976736 (-8.1e-07); RMSE [MPa] 0.504105 / 0.504114 (+8.8e-06); NRMSE 0.030249 / 0.030249 (+5.3e-07); NRMSE [%] 3.024877 / 3.024930 (+5.3e-05); NRMSE load [%] 2.620377 / 2.620457 (+8.0e-05); NRMSE unload [%] 3.386509 / 3.386541 (+3.2e-05); N 2757 =
+      max |difference|: R² 8.1e-07, RMSE [MPa] 8.8e-06, NRMSE 5.3e-07, NRMSE [%] 5.3e-05, NRMSE load [%] 8.0e-05, NRMSE unload [%] 3.2e-05, N 0
+   -- AB, ls_node / ls_models (Radau), 30 s
+      0.001 /s: R² 0.998147 / 0.998147 (+3.1e-08); RMSE [MPa] 0.030918 / 0.030918 (-2.6e-07); NRMSE 0.004362 / 0.004362 (-3.6e-08); NRMSE [%] 0.436233 / 0.436229 (-3.6e-06); NRMSE load [%] 0.202238 / 0.202237 (-2.4e-07); NRMSE unload [%] 2.543436 / 2.543410 (-2.6e-05); N 96251 =
+      0.01 /s: R² 0.994135 / 0.994135 (+7.6e-08); RMSE [MPa] 0.127891 / 0.127890 (-8.3e-07); NRMSE 0.015253 / 0.015253 (-9.9e-08); NRMSE [%] 1.525285 / 1.525275 (-9.9e-06); NRMSE load [%] 1.015659 / 1.015646 (-1.2e-05); NRMSE unload [%] 2.016790 / 2.016780 (-9.3e-06); N 116755 =
+      0.1 /s: R² 0.977529 / 0.977529 (+1.1e-09); RMSE [MPa] 0.329979 / 0.329979 (-8.2e-09); NRMSE 0.026721 / 0.026721 (-6.7e-10); NRMSE [%] 2.672144 / 2.672144 (-6.7e-08); NRMSE load [%] 2.681919 / 2.681952 (+3.3e-05); NRMSE unload [%] 2.662311 / 2.662278 (-3.3e-05); N 20193 =
+      0.5 /s: R² 0.975394 / 0.975394 (-7.0e-08); RMSE [MPa] 0.518448 / 0.518448 (+7.4e-07); NRMSE 0.031109 / 0.031109 (+4.4e-08); NRMSE [%] 3.110938 / 3.110943 (+4.4e-06); NRMSE load [%] 3.527665 / 3.527700 (+3.5e-05); NRMSE unload [%] 2.620875 / 2.620838 (-3.7e-05); N 2757 =
+      max |difference|: R² 7.6e-08, RMSE [MPa] 8.3e-07, NRMSE 9.9e-08, NRMSE [%] 9.9e-06, NRMSE load [%] 3.5e-05, NRMSE unload [%] 3.7e-05, N 0
+   SDIRK2 replica: the notebook's integrator, visco/bc_integrator.py 2026-11-02 (md5 21138a8d3fbbff97db786857c4674dc3), sdirk2 atol_x=1e-05 atol_P=0.001 n_max=256 newton_max=60 newton_tol=1e-13 ad=adjoint, through the certificate's JAX port (models_jax.py), padded to the longest cycle with dt = 0 (no flow), jax 0.11.2
+   -- NODE, SDIRK2 replica (5 s with compilation)
+      0.001 /s: R² 0.998459 / 0.998459 (+0.0e+00); RMSE [MPa] 0.028197 / 0.028197 (+3.5e-18); NRMSE 0.003978 / 0.003978 (+8.7e-19); NRMSE [%] 0.397846 / 0.397846 (+5.6e-17); NRMSE load [%] 0.170434 / 0.170434 (-1.8e-14); NRMSE unload [%] 2.364225 / 2.364225 (+5.4e-14); N 96251 =
+      0.01 /s: R² 0.994938 / 0.994938 (+4.1e-15); RMSE [MPa] 0.118810 / 0.118810 (-4.9e-14); NRMSE 0.014170 / 0.014170 (-5.9e-15); NRMSE [%] 1.416980 / 1.416980 (-5.9e-13); NRMSE load [%] 0.911159 / 0.911159 (-2.1e-13); NRMSE unload [%] 1.895011 / 1.895011 (-8.9e-13); N 116755 =
+      0.1 /s: R² 0.983358 / 0.983358 (-1.7e-15); RMSE [MPa] 0.283971 / 0.283971 (+1.4e-14); NRMSE 0.022996 / 0.022996 (+1.2e-15); NRMSE [%] 2.299576 / 2.299576 (+1.2e-13); NRMSE load [%] 2.368923 / 2.368923 (+2.6e-13); NRMSE unload [%] 2.227906 / 2.227906 (-3.7e-14); N 20193 =
+      0.5 /s: R² 0.976737 / 0.976737 (-1.4e-15); RMSE [MPa] 0.504105 / 0.504105 (+1.6e-14); NRMSE 0.030249 / 0.030249 (+9.4e-16); NRMSE [%] 3.024877 / 3.024877 (+9.4e-14); NRMSE load [%] 2.620377 / 2.620377 (+2.7e-13); NRMSE unload [%] 3.386509 / 3.386509 (-4.0e-14); N 2757 =
+      max |difference|: R² 4.1e-15, RMSE [MPa] 4.9e-14, NRMSE 5.9e-15, NRMSE [%] 5.9e-13, NRMSE load [%] 2.7e-13, NRMSE unload [%] 8.9e-13, N 0
+      SDIRK2 replica against Radau: max |dP| 0.0011 % of the model's range (all rates)
+   -- AB, SDIRK2 replica (1 s with compilation)
+      0.001 /s: R² 0.998147 / 0.998147 (+0.0e+00); RMSE [MPa] 0.030918 / 0.030918 (+1.8e-16); NRMSE 0.004362 / 0.004362 (+2.5e-17); NRMSE [%] 0.436233 / 0.436233 (+2.6e-15); NRMSE load [%] 0.202238 / 0.202238 (-6.4e-15); NRMSE unload [%] 2.543436 / 2.543436 (+4.1e-14); N 96251 =
+      0.01 /s: R² 0.994135 / 0.994135 (-1.1e-16); RMSE [MPa] 0.127891 / 0.127891 (+1.6e-15); NRMSE 0.015253 / 0.015253 (+1.9e-16); NRMSE [%] 1.525285 / 1.525285 (+1.8e-14); NRMSE load [%] 1.015659 / 1.015659 (+7.1e-15); NRMSE unload [%] 2.016790 / 2.016790 (+2.8e-14); N 116755 =
+      0.1 /s: R² 0.977529 / 0.977529 (+3.3e-16); RMSE [MPa] 0.329979 / 0.329979 (-2.7e-15); NRMSE 0.026721 / 0.026721 (-2.2e-16); NRMSE [%] 2.672144 / 2.672144 (-2.2e-14); NRMSE load [%] 2.681919 / 2.681919 (-1.5e-14); NRMSE unload [%] 2.662311 / 2.662311 (-3.0e-14); N 20193 =
+      0.5 /s: R² 0.975394 / 0.975394 (+3.3e-16); RMSE [MPa] 0.518448 / 0.518448 (-3.1e-15); NRMSE 0.031109 / 0.031109 (-1.9e-16); NRMSE [%] 3.110938 / 3.110938 (-1.9e-14); NRMSE load [%] 3.527665 / 3.527665 (+1.3e-14); NRMSE unload [%] 2.620875 / 2.620875 (-6.1e-14); N 2757 =
+      max |difference|: R² 3.3e-16, RMSE [MPa] 3.1e-15, NRMSE 2.2e-16, NRMSE [%] 2.2e-14, NRMSE load [%] 1.5e-14, NRMSE unload [%] 6.1e-14, N 0
+      SDIRK2 replica against Radau: max |dP| 0.0025 % of the model's range (all rates)
+== 4. Isotropy: equibiaxial lam(t) against uniaxial compression m = lam^-2, P_eb = -P_uc m^1.5 (cycles 1 -> 1.14 -> 1 + 100 s rest at the measured gauge rates)
+   NODE rate 2.6e-04 /s: peak P_eb 0.1261 MPa; max |P_eb - mapped P_uc| / peak 4.2e-06; max |biaxial(lam, lam) - equibiaxial| / peak 5.8e-12; bound hits 0 / 0 (10 s)
+   NODE rate 2.9e-03 /s: peak P_eb 0.1332 MPa; max |P_eb - mapped P_uc| / peak 2.4e-05; max |biaxial(lam, lam) - equibiaxial| / peak 3.3e-13; bound hits 0 / 0 (9 s)
+   NODE rate 1.3e-02 /s: peak P_eb 0.1606 MPa; max |P_eb - mapped P_uc| / peak 4.5e-05; max |biaxial(lam, lam) - equibiaxial| / peak 2.0e-12; bound hits 0 / 0 (9 s)
+   NODE rate 2.9e-02 /s: peak P_eb 0.1973 MPa; max |P_eb - mapped P_uc| / peak 4.1e-05; max |biaxial(lam, lam) - equibiaxial| / peak 1.4e-13; bound hits 0 / 0 (8 s)
+== Summary
+   NODE: training curves against the Radau reference: max |dP| 1.3e-06 MPa (1.7e-08 of the range), max |dNRMSE| 1.3e-10; against the stored training history (earlier branch A, reported only): max |d| 9.8e-04 (mean NRMSE 0.020719); against the SDIRK2 run: 0.0040 % of the range
+   NODE: A60 metrics, Radau against the stored CSV: max |dNRMSE| 5.3e-07, |dR²| 8.1e-07, |dRMSE| 8.8e-06 MPa, N points equal: True; SDIRK2 replica: max |dNRMSE| 5.9e-15, |dR²| 4.1e-15
+   AB: training curves against the Radau reference: max |dP| 7.5e-06 MPa (5.4e-08 of the range), max |dNRMSE| 3.7e-10; against the stored training history (earlier branch A, reported only): max |d| 1.0e-03 (mean NRMSE 0.020391); against the SDIRK2 run: 0.0042 % of the range
+   AB: A60 metrics, Radau against the stored CSV: max |dNRMSE| 9.9e-08, |dR²| 7.6e-08, |dRMSE| 8.3e-07 MPa, N points equal: True; SDIRK2 replica: max |dNRMSE| 2.2e-16, |dR²| 3.3e-16
+   NODE isotropy: max |P_eb - mapped P_uc| / peak 4.5e-05
+Total 332 s

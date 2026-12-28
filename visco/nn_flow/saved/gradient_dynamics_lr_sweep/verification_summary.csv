@@ -1,0 +1,38 @@
+check,learning_rate,approach,passed,critical,detail
+expected_run_count,,ALL,True,True,"observed=9, expected=9"
+required_run_files,2e-05,full_batch_nrmse2,True,True,all required files found
+required_run_files,2e-05,curve_sequential_nrmse2,True,True,all required files found
+required_run_files,2e-05,curve_sequential_regularized,True,True,all required files found
+required_run_files,0.0002,full_batch_nrmse2,True,True,all required files found
+required_run_files,0.0002,curve_sequential_nrmse2,True,True,all required files found
+required_run_files,0.0002,curve_sequential_regularized,True,True,all required files found
+required_run_files,0.002,full_batch_nrmse2,True,True,all required files found
+required_run_files,0.002,curve_sequential_nrmse2,True,True,all required files found
+required_run_files,0.002,curve_sequential_regularized,True,True,all required files found
+loss_specification,,full_batch_nrmse2,True,True,loss=nrmse2; alpha_smooth=0.0; beta_alpha=0.0
+loss_specification,,curve_sequential_nrmse2,True,True,loss=nrmse2; alpha_smooth=0.0; beta_alpha=0.0
+loss_specification,,curve_sequential_regularized,True,True,loss=smooth_alpha; alpha_smooth=0.0002; beta_alpha=1e-05
+common_initial_state_nrmse2_pair,2e-05,full_batch_nrmse2_vs_curve_sequential_nrmse2,True,True,hash_match=True; initial_metrics_match=True
+common_initial_state_nrmse2_pair,0.0002,full_batch_nrmse2_vs_curve_sequential_nrmse2,True,True,hash_match=True; initial_metrics_match=True
+common_initial_state_nrmse2_pair,0.002,full_batch_nrmse2_vs_curve_sequential_nrmse2,True,True,hash_match=True; initial_metrics_match=True
+common_initial_parameters_sequential_pair,2e-05,sequential_loss_ablation_pair,True,True,initial_parameter_hash_match=True
+common_initial_parameters_sequential_pair,0.0002,sequential_loss_ablation_pair,True,True,initial_parameter_hash_match=True
+common_initial_parameters_sequential_pair,0.002,sequential_loss_ablation_pair,True,True,initial_parameter_hash_match=True
+optimizer_step_count,2e-05,curve_sequential_nrmse2,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,2e-05,curve_sequential_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,2e-05,curve_sequential_regularized,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,2e-05,curve_sequential_regularized,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,2e-05,full_batch_nrmse2,True,False,"observed=1000, expected=1000, last_epoch=1000"
+completed_requested_epochs,2e-05,full_batch_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.0002,curve_sequential_nrmse2,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,0.0002,curve_sequential_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.0002,curve_sequential_regularized,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,0.0002,curve_sequential_regularized,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.0002,full_batch_nrmse2,True,False,"observed=1000, expected=1000, last_epoch=1000"
+completed_requested_epochs,0.0002,full_batch_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.002,curve_sequential_nrmse2,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,0.002,curve_sequential_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.002,curve_sequential_regularized,True,False,"observed=20000, expected=20000, last_epoch=1000"
+completed_requested_epochs,0.002,curve_sequential_regularized,True,False,"last_epoch=1000, aborted_nonfinite=False"
+optimizer_step_count,0.002,full_batch_nrmse2,True,False,"observed=1000, expected=1000, last_epoch=1000"
+completed_requested_epochs,0.002,full_batch_nrmse2,True,False,"last_epoch=1000, aborted_nonfinite=False"
