@@ -26,8 +26,10 @@ Run the commands from `loading_scenarios/` unless noted, with Python 3.13. The f
 `channel_friction_sm.png`); every figure script also writes a caption text file next to the PNG, and
 `fig_main_newmodes.py --measure both` writes true-stress copies to `figures/true/`. With `--out`, a figure goes
 elsewhere (a folder for the scripts of this folder, a PNG path for those in `fem/`). All six figures are included as
-used in the paper. Figs. 7C, S-F1 and S-F2 are drawn from the channel-die runs of `fem/crown_channel.py`, and Figs. 7C
-and S-F2 also read the channel-die tests of the crown disks (`fem/experimental/`).
+used in the paper, and so is Video S1 of the Supplementary Material (`figures/fem/Video_S1.mp4`, the channel-die tests
+next to their simulation; the code that makes it is not included). Figs. 7C, S-F1 and S-F2 are drawn from the
+channel-die runs of `fem/crown_channel.py`, and Figs. 7C and S-F2 also read the channel-die tests of the crown disks
+(`fem/experimental/`).
 
 The figures read saved results, so they redraw in seconds. The results (included) are made by:
 
@@ -58,7 +60,7 @@ the figure's panels.
 | `paper_style.py`, `fig_newdata.py` | Shared figure conventions and helpers (`fig_newdata.py` can also draw preliminary figures that the paper does not use) |
 | `data_raw/` | The plane-strain compression and uniaxial tension tests (two workbooks, `ShenBoyce_2026-11-23/`), read through `ls_newdata.py` |
 | `results/` | The result files listed above (with the run log `newdata_summary.txt`) and `node_checks.txt`, the report of `ls_node.py` (checks 0-4) |
-| `figures/` | Figs. 10, S13, S14, 7C, S-F1 and S-F2 as used in the paper (`figures/main/`, `figures/sm/`, `figures/fem/`) |
+| `figures/` | Figs. 10, S13, S14, 7C, S-F1 and S-F2 as used in the paper (`figures/main/`, `figures/sm/`, `figures/fem/`), and Video S1 (`figures/fem/Video_S1.mp4`) |
 | `fem/` | The finite-element model with the trained material law, its checks, the channel-die tests of the crown disks (`fem/experimental/`) and their runs for Fig. 7C, and the coin example: see `fem/README.md` |
 | `exploration/` | The small-strain-weighted A95 variant drawn in the lower inset of Fig. 10B (NODE springs): its code, the code it imports, its run and its comparison with the published model: see `exploration/README.md` |
 
@@ -79,7 +81,7 @@ matplotlib substitutes its own and the PNG files are not byte-identical to the p
 
 ## Not included
 
-- The videos made from these results (with the tracking of the test videos that Video S1 uses), and exploratory runs
+- The code that makes the videos (with the tracking of the test videos that Video S1 uses), and exploratory runs
   that the paper does not use.
 
 ## Known limitations

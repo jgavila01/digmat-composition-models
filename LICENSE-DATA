@@ -23,8 +23,8 @@ The code (.py, .ipynb and .ps1 files) is licensed under the MIT License in LICEN
 Third-party marks. Trademarks and logos of third parties are not licensed under CC BY 4.0 or under the MIT License,
 whether or not they appear in a file of this repository. They remain the property of their owners. The Columbia
 University crown (the coin of Figs. 1E and 7C, loading_scenarios/fem/geometry/columbia_crown_round.png and the files
-made from it, and the printed disks in the videos of loading_scenarios/fem/experimental/Crown/) is a trademark of
-Columbia University, used here with permission.
+made from it, and the printed disks in the videos of loading_scenarios/fem/experimental/Crown/ and in
+loading_scenarios/figures/fem/Video_S1.mp4) is a trademark of Columbia University, used here with permission.
 
 Attribution. Cite the preprint:
 J. García-Ávila, B. Shen, M. K. Rausch, M. C. Boyce and A. Buganza-Tepole. Data-Driven Discovery of

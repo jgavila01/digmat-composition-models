@@ -63,6 +63,7 @@ loading_scenarios/figures/**
 !loading_scenarios/figures/fem/fem_algorithm_sm.png
 !loading_scenarios/figures/fem/crown_A60.png
 !loading_scenarios/figures/fem/channel_friction_sm.png
+!loading_scenarios/figures/fem/Video_S1.mp4
 loading_scenarios/exploration/**
 !loading_scenarios/exploration/**/
 !loading_scenarios/exploration/README.md

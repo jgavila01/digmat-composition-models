@@ -204,11 +204,13 @@ previews written next to them are not part of the repository).
 
 The multi-panel layouts, which place these panels and add titles and panel letters, and the schematics are
 manuscript sources and are not included. Figs. 10, S13, S14, 7C, S-F1 and S-F2 are included as published, in
-`loading_scenarios/figures/`.
+`loading_scenarios/figures/`, and so is Video S1 of the Supplementary Material (the channel-die tests next to their
+finite-element simulation, `loading_scenarios/figures/fem/Video_S1.mp4`).
 
 ## Not included
 
-- The videos made from these results, and the tracking of the test videos that Video S1 uses.
+- The code that makes the videos and the tracking of the test videos that Video S1 uses (Video S1 itself is included,
+  `loading_scenarios/figures/fem/Video_S1.mp4`).
 - The multi-panel layouts and the schematics (manuscript sources).
 - All but three of the certificate's reference solutions, and its intermediate outputs: `visco/certificate/cert.py`
   regenerates them.
@@ -614,4 +616,4 @@ support from ONR under award N00014-251-2237.
 
 The code (`.py`, `.ipynb` and `.ps1` files) is released under the [MIT License](LICENSE). The data, trained models,
 results, figures and documentation are released under [CC BY 4.0](LICENSE-DATA): reuse them freely, citing the paper.
-Third-party trademarks and logos are not licensed. The Columbia University crown (the coin of Figs. 1E and 7C, `loading_scenarios/fem/geometry/columbia_crown_round.png` and the files made from it, and the printed disks in the test videos of `loading_scenarios/fem/experimental/Crown/`) is a trademark of Columbia University, used here with permission; it is not covered by the licenses of this repository.
+Third-party trademarks and logos are not licensed. The Columbia University crown (the coin of Figs. 1E and 7C, `loading_scenarios/fem/geometry/columbia_crown_round.png` and the files made from it, and the printed disks in the test videos of `loading_scenarios/fem/experimental/Crown/` and in Video S1) is a trademark of Columbia University, used here with permission; it is not covered by the licenses of this repository.

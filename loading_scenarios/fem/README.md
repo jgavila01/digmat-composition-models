@@ -21,7 +21,7 @@ included. The channel-die runs are included too (`results/channel/`: the 12 runs
 and `friction_calibration.json`), so `fem_algorithm_figure.py` redraws Fig. S-F1 in seconds. Fig. 7C, Fig. S-F2 and
 the friction calibration (`crown_channel_figure.py`, `channel_sm_figure.py`, `channel_friction_calibration.py`) also
 read the force records of the channel-die tests (`experimental/`, which also holds a video of each test; README
-there); the PNG files of Figs. 7C, S-F1 and S-F2 are included as published (`../figures/fem/`). The checks
+there); the PNG files of Figs. 7C, S-F1 and S-F2 and Video S1 are included as published (`../figures/fem/`). The checks
 (`fem_checks.py`, the verification tests of Appendix F) need the code, the published model and the training curves; their
 part `activity` also runs the model along the plane-strain and tension tests (`../data_raw/`). Its part files
 (`results/parts/activity_AB.json` and `activity_NODE.json`) hold one row per path (the 20 training curves, the 15 test
